@@ -57,7 +57,7 @@ async function freshSession(epoch){
 async function authorized(token){const r=await api("/rest/v1/empire_analytics_admins?select=user_id&limit=1",{token});return Array.isArray(r)&&r.length===1}
 function hideDashboard(message="",clear=true){
  if(clear){const stored=readRemember();if(!rememberUntil||!stored||stored.until===rememberUntil)forgetRemember();else rememberUntil=0}else rememberUntil=0;
- generation++;session=null;busy=false;chartData=null;
+ generation++;session=null;busy=false;chartData=null;clearUnique64();
  $("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("password").value="";
  $("login-status").textContent=message;$("data-status").textContent="";$("updated").textContent="Henter tall…";
  for(const id of ["visit","play","active_minute","company","year","five_years"])$(id).textContent="–";
@@ -112,7 +112,7 @@ async function loadStats(){
  if(!await authorized(token)){if(epoch===generation)hideDashboard("Administratortilgangen er ikke lenger aktiv.");return}
  const rows=await api("/rest/v1/empire_statistics_daily?select=day,event,count&day=gte."+range[0]+"&day=lte."+range.at(-1)+"&order=day.asc,event.asc&limit=990",{token});
  if(epoch!==generation||currentDays!==days)return;
- render(aggregate(rows,range));loadRanking63(epoch,token);$("updated").textContent="Oppdatert "+new Date().toLocaleTimeString("nb-NO",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Oslo"});
+ render(aggregate(rows,range));loadRanking63(epoch,token);await loadUnique64(epoch,token,currentDays);if(epoch!==generation||currentDays!==days)return;$("updated").textContent="Oppdatert "+new Date().toLocaleTimeString("nb-NO",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Oslo"});
  }catch(err){if(epoch!==generation)return;if(err.status===401||err.status===403||err.status===400){hideDashboard("Økten er utløpt. Logg inn på nytt.");return}
  $("data-status").textContent="Kunne ikke hente nye tall. Tidligere viste tall kan være utdaterte.";$("updated").textContent="Ikke oppdatert";
  }finally{if(epoch===generation){busy=false;$("refresh").disabled=false;if(currentDays!==days)loadStats()}}
@@ -129,6 +129,19 @@ function render({totals,series}){
  $("activity").replaceChildren(bars);const body=document.createDocumentFragment();
  for(const r of [...series].reverse()){const tr=document.createElement("tr");for(const v of [shortDate(r.day),fmt.format(r.visit),fmt.format(r.play),...["active_minute","company","stock","estate","companies_tab","market_tab","bank_tab","year","five_years"].map(k=>fmt.format(r[k]))]){const td=document.createElement("td");td.textContent=v;tr.append(td)}body.append(tr)}$("day-rows").replaceChildren(body);
  $("chart-empty").hidden=series.some(r=>r.visit||r.play);chartData=series;drawChart();
+}
+function clearUnique64(message="Henter tall…"){
+ for(const key of ["browsers","playing","returning","today"])if($("unique-"+key))$("unique-"+key).textContent="–";
+ if($("unique-status"))$("unique-status").textContent=message;
+}
+async function loadUnique64(epoch,token,range){
+ if(!$("unique-status"))return;
+ try{const data=await api("/rest/v1/rpc/empire_unique64_summary",{method:"POST",body:{p_days:range},token});
+ if(epoch!==generation||range!==days)return;
+ for(const k of ["browsers","playing","returning","today"]){if(!Number.isSafeInteger(data?.[k])||data[k]<0)throw Error("Invalid data")}
+ for(const k of ["browsers","playing","returning","today"])$("unique-"+k).textContent=fmt.format(data[k]);
+ $("unique-status").textContent="Registrert etter oppgraderingen til 6.4. Historiske besøk kan ikke fordeles på nettlesere.";
+ }catch(_){if(epoch===generation&&range===days)clearUnique64("Unike tall er ikke tilgjengelige ennå. Den opprinnelige statistikken fungerer fortsatt.")}
 }
 async function loadRanking63(epoch,token){
  const target=$("ranking-summary"),status=$("ranking-status"),body=$("ranking-rows");if(!target||!status||!body)return;
@@ -155,7 +168,7 @@ function drawChart(){
  cv.setAttribute("aria-label","Besøk og spilløkter for "+chartData.length+" dager. Daglige verdier finnes i tabellen under.");
 }
 $("refresh").addEventListener("click",loadStats);
-document.querySelectorAll("[data-days]").forEach(b=>b.addEventListener("click",()=>{days=Number(b.dataset.days);document.querySelectorAll("[data-days]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if(!busy){$("updated").textContent="Henter tall…";loadStats()}}));
+document.querySelectorAll("[data-days]").forEach(b=>b.addEventListener("click",()=>{days=Number(b.dataset.days);clearUnique64();document.querySelectorAll("[data-days]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if(!busy){$("updated").textContent="Henter tall…";loadStats()}}));
 window.addEventListener("resize",drawChart);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&session)loadStats()});setInterval(()=>{if(!document.hidden&&session)loadStats()},60000);
 restoreRemember();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{});

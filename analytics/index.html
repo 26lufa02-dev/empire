@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://dhxkxfyglzsnytzzdmqf.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Empire Analytics</title>
+<title>Crown of Capital Analytics</title>
+<meta name="apple-mobile-web-app-title" content="Crown Stats">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" href="./icon-192.png">
@@ -18,13 +19,13 @@
 <body>
 <main>
 <header class="top">
-  <div class="brand"><img src="./icon-192.png" width="52" height="52" alt=""><div><span class="wordmark">EMPIRE</span><span class="sub">ANALYTICS · 1.2</span></div></div>
+  <div class="brand"><img src="./icon-192.png" width="52" height="52" alt=""><div><span class="wordmark">CROWN OF CAPITAL</span><span class="sub">ANALYTICS · 1.4</span></div></div>
   <button type="button" class="quiet" id="logout" hidden>Logg ut</button>
 </header>
 <section id="login" class="panel login">
   <div class="eyebrow">PRIVAT ADMINISTRATOROMRÅDE</div>
   <h1>Din spillstatistikk.</h1>
-  <p>Følg aktiviteten i Empire. Logg inn med administratorkontoen din.</p>
+  <p>Følg aktiviteten i Crown of Capital. Logg inn med administratorkontoen din.</p>
   <form id="login-form">
     <label for="email">E-post</label><input type="email" id="email" required autocomplete="username" autocapitalize="none" spellcheck="false">
     <label for="password">Passord</label><input type="password" id="password" required autocomplete="current-password">
@@ -45,6 +46,14 @@
     <article class="panel metric"><span class="metric-icon">◷</span><span>Aktiv spilletid</span><strong id="active_minute">–</strong><small>Registrerte minutter</small></article>
     <article class="panel metric"><span class="metric-icon">▥</span><span>Selskapsaktivitet</span><strong id="company">–</strong><small>Økter med hendelsen</small></article>
   </div>
+  <article class="panel"><h2>Unike nettlesere</h2><p>Skiller mellom flere åpninger fra samme nettleser og tilbakevendende spillaktivitet.</p><div class="metrics compact-metrics">
+    <div><small>Unike nettlesere</small><strong id="unique-browsers">–</strong></div>
+    <div><small>Unike med spillaktivitet</small><strong id="unique-playing">–</strong></div>
+    <div><small>Tilbakevendende (2+ spilledager)</small><strong id="unique-returning">–</strong></div>
+    <div><small>Unike i dag</small><strong id="unique-today">–</strong></div>
+    </div><p id="unique-status" class="fine" role="status">Henter tall…</p>
+    <p class="fine">Kun nettlesere med særskilt samtykke fra 6.4. Ikke unike personer: flere enheter, privat nettlesing eller slettede nettleserdata kan telle flere ganger. Tilbakevendende betyr spillaktivitet på minst to ulike dager i valgt periode.</p>
+  </article>
   <article class="panel"><h2>Nøkkeltall</h2><div class="metrics compact-metrics"><div><small>Besøk i dag</small><strong id="today-visit">–</strong></div><div><small>Spilløkter i dag</small><strong id="today-play">–</strong></div><div><small>Aktive min. per registrert besøk</small><strong id="avg-min">–</strong></div><div><small>Dager med aktivitet</small><strong id="active-days">–</strong></div><div><small>Besøk med spillaktivitet (forholdstall)</small><strong id="play-ratio">–</strong></div><div><small>Høyeste daglige besøk</small><strong id="peak-visit">–</strong></div></div><p class="fine">Forholdstall kan overstige 100 %: hendelser registreres separat, ikke per identifisert spiller.</p></article>
   <article class="panel chart-panel">
     <div class="heading"><div><h2>Utvikling over tid</h2><p>Daglig aktivitet</p></div><span id="range-label" class="fine"></span></div>
@@ -56,9 +65,9 @@
   <article class="panel"><h2>Hva brukes?</h2><p>Registrerte økter med hver handling eller meny.</p><div id="activity" class="bars"></div></article>
   <article class="panel"><h2>Karriere</h2><p>Økter med registrerte milepæler.</p><div class="career"><div><strong id="year">–</strong><span>Minst 1 spillår</span></div><div><strong id="five_years">–</strong><span>Minst 5 spillår</span></div></div></article>
   <article class="panel"><h2>Frivillig konsernrangering</h2><p>Publiserte, uverifiserte øyeblikksbilder. Ikke unike spillere. Ingen personopplysninger som navn eller e-post vises.</p><div id="ranking-summary" class="metrics compact-metrics"></div><p id="ranking-status" class="fine" role="status"></p><details><summary>Se de største publiserte konsernene</summary><div class="table-scroll"><table><thead><tr><th>Konsern</th><th>Formue (spillkr)</th><th>Selskaper</th><th>Måneder</th><th>Liga</th></tr></thead><tbody id="ranking-rows"></tbody></table></div></details></article>
-  <details class="panel"><summary>Slik tolkes tallene</summary><p>Kun spillere som frivillig har aktivert statistikk, bidrar. Besøk og spilløkter er hendelser per åpning, ikke unike personer. En person kan telle flere ganger. Aktiv spilletid er et estimat fra korte intervaller mellom handlinger. Gamle besøk før målingen kan ikke hentes tilbake. Tallene er omtrentlige og kan påvirkes av nettfeil eller misbruk av den offentlige tellefunksjonen.</p><p>Ingen navn, e-post, posisjon eller individuelle spillprofiler samles inn av denne statistikkfunksjonen. Datoer følger norsk tid. Tall oppdateres automatisk hvert minutt mens siden er synlig.</p></details>
+  <details class="panel"><summary>Slik tolkes tallene</summary><p>Kun spillere som frivillig har aktivert statistikk, bidrar. Besøk og spilløkter er hendelser per åpning, ikke unike personer. En person kan telle flere ganger. Aktiv spilletid er et estimat fra korte intervaller mellom handlinger. Gamle besøk før målingen kan ikke hentes tilbake. Tallene er omtrentlige og kan påvirkes av nettfeil eller misbruk av den offentlige tellefunksjonen.</p><p>Ingen navn, e-post, posisjon eller individuelle spillprofiler samles inn. Måling av unike nettlesere krever separat samtykke og lagrer en hash av en tilfeldig nøkkel per dag i maksimalt 90 dager. Kun summer er synlige her. Datoer følger norsk tid. Tall oppdateres automatisk hvert minutt mens siden er synlig.</p></details>
 </section>
-<footer><a href="../">Åpne Empire-spillet</a><span>EMPIRE · ADMIN</span></footer>
+<footer><a href="../">Åpne Crown of Capital</a><span>CROWN · ADMIN</span></footer>
 </main>
 </body>
 </html>

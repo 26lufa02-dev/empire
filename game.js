@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const VERSION="6.0", KEY="empire-v40";
+const VERSION="6.1", KEY="empire-v40";
 const F=[
 ["Handel",2500,1200,650,180],["Teknologi",12000,5000,2500,350],["Eiendom",35000,8500,3500,250],["Energi",90000,22000,12000,450],["Finans",180000,45000,25000,650],["Industri",350000,85000,50000,500],["Transport",55000,14000,8000,400],["Hotell",120000,30000,17000,450],["Media",18000,6500,3200,300],["Forsikring",220000,55000,34000,600],["Helse",280000,65000,38000,700],["Telekommunikasjon",850000,180000,110000,850],["Infrastruktur",2500000,480000,290000,1000],["Luftfart",5000000,950000,650000,1500]];
 const LAND=[["Norge",1,0],["Sverige",1.15,3000],["Danmark",1.22,5000],["Tyskland",1.5,15000],["USA",1.8,35000],["Storbritannia",1.65,25000],["Sveits",1.7,40000],["Japan",1.9,60000]];
@@ -47,6 +47,73 @@ return z}
 const previousSave=read(KEY)||read("empire-v39")||read("empire-v38")||read("empire-v37")||read("empire-v36")||read("empire-v35")||read("empire-v34");
 let s=normalize(previousSave||fresh());
 let page=s.welcomeSeen?"home":"welcome",tab="owned",marketTab="stocks",selected=null,stockSelected=null,callback=null,noticeTimer,advancing=false,graphId=0,worldRegion="all",medalFilter="all",portfolioRange="12",portfolioFilter="all",feedbackTimer;
+
+// 6.1: voluntary daily aggregate statistics. No account, identifiers, or save data.
+const STATS_CONFIG={"url":"https://dhxkxfyglzsnytzzdmqf.supabase.co","key":"sb_publishable_ksrHTZrG6JqsXy5-S1hFXg_sIs72gof"};
+const STATS_PREF="empire-statistics-consent-v1";
+let statsChoice=read(STATS_PREF);
+if(!["yes","no"].includes(statsChoice))statsChoice=null;
+const statsSent=new Set();
+let statsPlaying=false,statsLastClick=null,statsActiveMs=0,statsMinutes=0;
+function statsEnabled(){
+ return statsChoice==="yes"&&typeof fetch==="function"&&
+ location.origin==="https://26lufa02-dev.github.io"&&location.pathname.startsWith("/empire/");
+}
+function statsSend(event){
+ if(!statsEnabled())return;
+ try{
+  fetch(STATS_CONFIG.url+"/rest/v1/rpc/empire_record_stat",{
+    method:"POST",headers:{"apikey":STATS_CONFIG.key,"Content-Type":"application/json"},
+    body:JSON.stringify({p_event:event}),credentials:"omit",referrerPolicy:"no-referrer",keepalive:true
+  }).catch(()=>{}); // Analytics failures never interrupt gameplay; no retries.
+ }catch(e){}
+}
+function statsOnce(event){
+ if(!statsEnabled()||statsSent.has(event))return;
+ statsSent.add(event);statsSend(event);
+}
+function statsPage(){
+ if(!statsEnabled())return;
+ statsOnce("visit");
+ const events={companies:"companies_tab",market:"market_tab",bank:"bank_tab"};
+ if(events[page])statsOnce(events[page]);
+}
+function statsPlay(event){
+ if(!statsEnabled())return;
+ statsOnce("visit");statsOnce("play");
+ if(!statsPlaying){statsPlaying=true;statsLastClick=Date.now()}
+ if(event)statsOnce(event);
+ if(s.month>=12)statsOnce("year");
+ if(s.month>=60)statsOnce("five_years");
+}
+function statsTouch(){
+ if(!statsEnabled()||!statsPlaying||document.visibilityState==="hidden")return;
+ const now=Date.now();
+ if(statsLastClick!==null){
+  const dt=now-statsLastClick;
+  if(dt>=0&&dt<=30000)statsActiveMs+=dt;
+ }
+ statsLastClick=now;
+ while(statsActiveMs>=60000&&statsMinutes<120){
+  statsActiveMs-=60000;statsMinutes++;statsSend("active_minute");
+ }
+}
+function statsSet(choice){
+ statsChoice=choice;
+ try{localStorage.setItem(STATS_PREF,JSON.stringify(choice))}catch(e){}
+ if(choice!=="yes"){statsPlaying=false;statsLastClick=null;statsActiveMs=0}
+ render(true);
+ notice(choice==="yes"?"Frivillig statistikk er på.":"Frivillig statistikk er av.");
+}
+function statsCard(settings=false){
+ if(!settings&&statsChoice!==null)return "";
+ const state=statsChoice==="yes"?"På":statsChoice==="no"?"Av":"Av – ikke valgt";
+ return card(heading("Frivillig spillstatistikk")+p("Vil du dele enkel bruksstatistikk? Det sendes bare kategorier som åpning, gjennomført spillhandling, besøkte faner og anslåtte aktive minutter. Serveren summerer per dag. Ingen navn, e-post, spiller-ID eller lagringsfil sendes. Nettjenesten kan ha vanlige tekniske nettverkslogger.")+
+ (settings?row("Statistikk",state):"")+
+ actions(btn("Tillat statistikk","statsyes","",true),btn("Spill uten statistikk","statsno","",true))+
+ p("Helt frivillig. Spillet fungerer likt uten statistikk. Du kan endre valget i Profil når som helst."));
+}
+
 function save(){recordPortfolio();try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){notice("Kunne ikke lagre spillet. Eksporter en sikkerhetskopi.");return false}}
 function date(){return new Date(2027,s.month,1).toLocaleDateString("nb-NO",{month:"long",year:"numeric"})}
 function news(t){s.news.unshift(t);s.news=s.news.slice(0,40)}
@@ -149,7 +216,7 @@ if(s.event&&s.month>=s.event.expires)s.event=null;if(s.month%3===0&&!s.event){co
 if(s.opportunity&&s.month>=s.opportunity.expires)s.opportunity=null;if(s.month%5===0&&s.companies.length&&!s.opportunity){const c=s.companies[Math.floor(rand(0,s.companies.length))];s.opportunity={company:c.id,cost:F[c.sector][1]*.08,expires:s.month+2}}
 s.lossMonths=s.cash<0?s.lossMonths+1:0;if(s.lossMonths>=3){s.bankrupt=true;news("Betalingsstans. Konsernet må restruktureres.")}
 s.bestProfit=Math.max(num(s.bestProfit),r.net);if(s.month%3===0&&s.reports.length>=3){const reports=s.reports.slice(0,3);s.quarterReports.unshift({date:r.date,net:sum(reports,r=>r.net),income:sum(reports,r=>r.income),wealth:wealth(),rank:rank()});s.quarterReports=s.quarterReports.slice(0,40)}
-const unlocked=progress();s.history.push(wealth());s.history=s.history.slice(-120);save();render(true);const a=advice();
+const unlocked=progress();s.history.push(wealth());s.history=s.history.slice(-120);save();statsPlay();render(true);const a=advice();
 if(show)modal("Månedsrapport",card('<small>'+esc(r.date)+'</small><div class="big '+(r.net>=0?"positive":"negative")+'">'+(r.net>=0?"+":"")+money(r.net)+'</div>'+monthFlow6(r)+row("Formuesendring",money(wealth()-old)))+'<h3>'+esc(a[0])+'</h3><p>'+esc(a[1])+'</p><details><summary>Fullstendig regnskap</summary>'+ledger(r)+'</details>'+unlockPanel(unlocked));
 return {r,unlocked};
 }finally{advancing=false}}
@@ -316,7 +383,7 @@ return card(heading("Kapitalfordeling")+'<div class="allocation6">'+list.map((a,
 function welcome6(){
 const existing=s.month>0||s.companies.length>0||s.welcomeSeen;
 const skyline=[34,49,27,62,79,43,94,61,34,74,46,29].map((n,i)=>'<i style="--h:'+n+'%;--i:'+i+'"></i>').join("");
-return '<section class="welcome6"><div class="sky-orbit" aria-hidden="true"></div><div class="skyline6" aria-hidden="true">'+skyline+'</div><div class="welcome-inner"><span class="welcome-edition">GOLD EDITION · 6.0</span><div class="crest6">'+icon("rivals")+'</div><div class="welcome-wordmark">EMPIRE</div><h2>Bygg ditt eget imperium.</h2><p>Fra din første bedrift til et globalt konsern.</p><div class="welcome-icons">'+[["companies","Selskaper"],["market","Portefølje"],["estate","Eiendom"]].map(([i,t])=>'<div>'+icon(i)+'<small>'+t+'</small></div>').join("")+'</div></div></section><div class="welcome-panel">'+(existing?'<div class="resume-card">'+icon("bank")+'<div><small>'+esc(s.name)+'</small><b>'+money(wealth())+'</b></div><small>'+esc(date())+'</small></div>':'<div class="resume-card">'+icon("bank")+'<div><small>Din startkapital</small><b>10 000 kr</b></div></div>')+btn(icon("home")+(existing?"Fortsett spillet":"Start spillet"),"enter")+btn(icon("contracts")+" Se spillhåndboken","help","",true)+'<div class="welcome-note">'+icon("bank")+'<span>Gratis · Fiktive spillpenger · Ingen konto nødvendig</span></div></div>';
+return '<section class="welcome6"><div class="sky-orbit" aria-hidden="true"></div><div class="skyline6" aria-hidden="true">'+skyline+'</div><div class="welcome-inner"><span class="welcome-edition">GOLD EDITION · 6.1</span><div class="crest6">'+icon("rivals")+'</div><div class="welcome-wordmark">EMPIRE</div><h2>Bygg ditt eget imperium.</h2><p>Fra din første bedrift til et globalt konsern.</p><div class="welcome-icons">'+[["companies","Selskaper"],["market","Portefølje"],["estate","Eiendom"]].map(([i,t])=>'<div>'+icon(i)+'<small>'+t+'</small></div>').join("")+'</div></div></section><div class="welcome-panel">'+(existing?'<div class="resume-card">'+icon("bank")+'<div><small>'+esc(s.name)+'</small><b>'+money(wealth())+'</b></div><small>'+esc(date())+'</small></div>':'<div class="resume-card">'+icon("bank")+'<div><small>Din startkapital</small><b>10 000 kr</b></div></div>')+btn(icon("home")+(existing?"Fortsett spillet":"Start spillet"),"enter")+btn(icon("contracts")+" Se spillhåndboken","help","",true)+'<div class="welcome-note">'+icon("bank")+'<span>Gratis · Fiktive spillpenger · Ingen konto nødvendig</span></div></div>';
 }
 function enter6(){s.welcomeSeen=true;page="home";save();render();if(s.guideActive)guideShow()}
 function feedback6(message){
@@ -356,16 +423,18 @@ return card(heading("Verdenskart")+'<div class="world-map"><svg viewBox="0 0 360
 ids.map(i=>{const cs=s.companies.filter(c=>c.country===i);return card(iconTitle("estate",FLAGS[i]+" "+LAND[i][0],(i===s.hqCountry?"Hovedkontor · ":"")+cs.length+" selskaper")+grid(metric("Eierverdi",sum(cs,c=>c.valuation*c.ownership)),stat("Etterspørselsfaktor",LAND[i][1].toFixed(2)+" ×"))+btn("Se marked","mapcountry",i,true))}).join("")}
 function market(){return tabs([["stocks","Børs"],["estate","Eiendom"],["rivals","Rangering"],["economy","Økonomi"],["world","Kart"]],marketTab,"mtab")+({stocks,estate,rivals,economy,world})[marketTab]()}
 function bank(){const r=accounts();return card(eyebrow("KONSERNBANK")+'<div class="big gold">'+money(s.cash)+'</div>'+grid(metric("Gjeld",s.debt),metric("Tilgjengelig lån",credit()),stat("Kredittrating",rating()),stat("Årlig rente",pct(interest()*100)))+actions(btn("Ta opp lån","loan","",false,credit()===0),btn("Betal ned","repay","",true,s.debt===0))+(s.bankrupt?btn("Restrukturer","recover"):""),true)+card(heading("Månedsregnskap")+row("Inntekter",money(r.income))+row("Utgifter",money(r.expenses))+row("Skatt",money(r.tax))+row("Overskudd",money(r.net))+'<details><summary>Fullstendig regnskap</summary>'+ledger(r)+'</details>')+card(heading("Nettoformue")+row("Kontanter",money(s.cash))+row("Selskaper",money(companyAssets()))+row("Aksjer",money(stockAssets()))+row("Eiendom",money(propertyAssets()))+row("Gjeld",money(s.debt))+row("Nettoformue",money(wealth())))+card(heading("Historikk")+btn("Kvartalsrapporter","quarters","",true)+'<details><summary>Transaksjoner</summary>'+s.transactions.slice(0,25).map(t=>row(esc(t.label),money(t.amount))).join("")+'</details><details><summary>Månedsresultater</summary>'+s.reports.slice(0,12).map(r=>row(esc(r.date),money(r.net))).join("")+'</details>')}
-function profile(){return card(eyebrow(esc(title()))+"<h2>"+esc(s.name)+"</h2>"+row("Formuesrekord",money(s.record))+row("Spilte år",(s.month/12).toFixed(1))+row("Beste månedsresultat",money(s.bestProfit))+bar("Omdømme",s.reputation)+actions(btn("Endre navn","rename","",true),btn("Startside","welcome","",true)),true)+careerCard()+hqCard()+card(heading("Hjelp og omvisning")+p("Lær spillreglene, eller ta omvisningen på nytt uten å endre progresjonen.")+actions(btn("Spillhåndbok","help"),btn("Start omvisning","guidestart","",true)))+card(heading("Spillinnstillinger")+row("Vanskelighetsgrad",DIFFICULTY[s.difficulty].name)+actions(...Object.keys(DIFFICULTY).map(k=>btn(DIFFICULTY[k].name,"difficulty",k,k!==s.difficulty,s.month>0)))+(s.month>0?"<small>Vanskelighetsgraden låses etter første måned.</small>":"")+row("Visning",s.advanced?"Avansert":"Enkel")+btn(s.advanced?"Enkel visning":"Avansert visning","advanced","",true)+row("Lydeffekter",s.sound?"På":"Av")+btn(s.sound?"Slå av lyd":"Slå på lyd","sound","",true))+card(heading("Lagring")+p("Spillet lagres automatisk på enheten. Ta en sikkerhetskopi før du bytter nettleser eller enhet.")+actions(btn("Eksporter","export"),btn("Importer","import","",true),btn("Nytt spill","reset","",true))+(read("empire-v60-before-cloud")?btn("Gjenopprett lokal kopi før skybytte","restorelocal","",true):""))+card(heading("Installer på mobilen")+p("Åpne spillet i Safari på iPhone, velg Del og deretter Legg til på Hjem-skjerm. På Android bruker du installasjonsvalget i nettleseren.")+p("Fiktivt økonomispill. Ingen ekte penger. Ingen konto eller sporing av spillere.")+"<small>Empire "+VERSION+" · Gold Edition</small>")}
-function render(keep=false){document.getElementById("empire").classList?.toggle("is-welcome",page==="welcome");const y=window.scrollY,opened=keep?Array.from($("screen").querySelectorAll("details")).map(d=>d.open):[];$("top").innerHTML='<small>'+esc(date())+'</small><br><b class="gold">'+money(s.cash)+'</b>';$("screen").innerHTML=page==="welcome"?welcome6():(s.guideActive?guideBanner():"")+({home,companies,market,bank,profile})[page]();$("nav").style.display=page==="welcome"?"none":"flex";$("top").style.visibility=page==="welcome"?"hidden":"visible";$("nav").innerHTML=[["home","Oversikt"],["companies","Konsern"],["market","Marked"],["bank","Bank"],["profile","Profil"]].map(([p,t])=>'<button data-page="'+p+'" class="'+(page===p?"active":"")+'">'+icon(p)+t+'</button>').join("");if(keep)$("screen").querySelectorAll("details").forEach((d,i)=>{if(opened[i]!==undefined)d.open=opened[i]});highlightGuide();window.scrollTo(0,keep?y:0)}
+function profile(){return card(eyebrow(esc(title()))+"<h2>"+esc(s.name)+"</h2>"+row("Formuesrekord",money(s.record))+row("Spilte år",(s.month/12).toFixed(1))+row("Beste månedsresultat",money(s.bestProfit))+bar("Omdømme",s.reputation)+actions(btn("Endre navn","rename","",true),btn("Startside","welcome","",true)),true)+careerCard()+hqCard()+card(heading("Hjelp og omvisning")+p("Lær spillreglene, eller ta omvisningen på nytt uten å endre progresjonen.")+actions(btn("Spillhåndbok","help"),btn("Start omvisning","guidestart","",true)))+card(heading("Spillinnstillinger")+row("Vanskelighetsgrad",DIFFICULTY[s.difficulty].name)+actions(...Object.keys(DIFFICULTY).map(k=>btn(DIFFICULTY[k].name,"difficulty",k,k!==s.difficulty,s.month>0)))+(s.month>0?"<small>Vanskelighetsgraden låses etter første måned.</small>":"")+row("Visning",s.advanced?"Avansert":"Enkel")+btn(s.advanced?"Enkel visning":"Avansert visning","advanced","",true)+row("Lydeffekter",s.sound?"På":"Av")+btn(s.sound?"Slå av lyd":"Slå på lyd","sound","",true))+statsCard(true)+card(heading("Lagring")+p("Spillet lagres automatisk på enheten. Ta en sikkerhetskopi før du bytter nettleser eller enhet.")+actions(btn("Eksporter","export"),btn("Importer","import","",true),btn("Nytt spill","reset","",true))+(read("empire-v60-before-cloud")?btn("Gjenopprett lokal kopi før skybytte","restorelocal","",true):""))+card(heading("Installer på mobilen")+p("Åpne spillet i Safari på iPhone, velg Del og deretter Legg til på Hjem-skjerm. På Android bruker du installasjonsvalget i nettleseren.")+p("Fiktivt økonomispill. Ingen ekte penger eller konto. Frivillig, samlet bruksstatistikk kan slås av i Profil.")+"<small>Empire "+VERSION+" · Gold Edition</small>")}
+function render(keep=false){document.getElementById("empire").classList?.toggle("is-welcome",page==="welcome");const y=window.scrollY,opened=keep?Array.from($("screen").querySelectorAll("details")).map(d=>d.open):[];$("top").innerHTML='<small>'+esc(date())+'</small><br><b class="gold">'+money(s.cash)+'</b>';$("screen").innerHTML=page==="welcome"?welcome6()+statsCard():(s.guideActive?guideBanner():"")+((page==="home")?statsCard():"")+({home,companies,market,bank,profile})[page]();statsPage();$("nav").style.display=page==="welcome"?"none":"flex";$("top").style.visibility=page==="welcome"?"hidden":"visible";$("nav").innerHTML=[["home","Oversikt"],["companies","Konsern"],["market","Marked"],["bank","Bank"],["profile","Profil"]].map(([p,t])=>'<button data-page="'+p+'" class="'+(page===p?"active":"")+'">'+icon(p)+t+'</button>').join("");if(keep)$("screen").querySelectorAll("details").forEach((d,i)=>{if(opened[i]!==undefined)d.open=opened[i]});highlightGuide();window.scrollTo(0,keep?y:0)}
 function changed(){const unlocked=progress();const saved=save();render(true);if(saved)feedback6("✓ Endring lagret");if(unlocked.length)notice("Nytt samlermerke: "+unlocked[0]+(unlocked.length>1?" + "+(unlocked.length-1)+" til":""))}
-function add(name,sector,capital,ownership=1,level=1){const c=newCompany(name,sector,s.nextId++,capital,ownership,level);s.companies.push(c);return c}
+function add(name,sector,capital,ownership=1,level=1){const c=newCompany(name,sector,s.nextId++,capital,ownership,level);s.companies.push(c);statsPlay("company");return c}
 function remove(id){s.companies=s.companies.filter(c=>c.id!==id);s.companies.forEach(c=>{if(c.parent===id)c.parent=null});if(s.opportunity?.company===id)s.opportunity=null;if(selected===id)selected=null}
 function validParent(c,p){const seen=new Set([c.id]);while(p){if(seen.has(p.id))return false;seen.add(p.id);p=s.companies.find(x=>x.id===p.parent)}return true}
 function acquire(r,price){if(!r||!s.rivals.includes(r)||!spend(price,"Konsernoppkjøp"))return;const level=Math.max(1,Math.floor(Math.sqrt(r.value/F[r.sector][1])));add(r.name,r.sector,Math.min(r.value,price),1,level);s.acquired.push(r.name);s.playerAcquisitions++;s.rivals=s.rivals.filter(x=>x!==r);s.decisions++;close();changed()}
 function action(a,raw){
 const id=Number(raw),c=s.companies.find(x=>x.id===id),f=c&&F[c.sector],find=n=>s.companies.find(x=>x.id===Number(n));
 switch(a){
+case "statsyes":statsSet("yes");return;
+case "statsno":statsSet("no");return;
 case "enter":enter6();return;
 case "restorelocal":modal("Gjenopprett lokal kopi",p("Bytt til den lokale kopien som ble lagret før du hentet skylagringen."),()=>{const x=read("empire-v60-before-cloud");if(x){s=normalize(x);s.welcomeSeen=true;page="home";selected=null;stockSelected=null;changed();notice("Lokal kopi gjenopprettet.")}});return;
 case "welcome":close();page="welcome";render();return;
@@ -430,11 +499,11 @@ case "sellcompany":{if(!c)return;const price=c.valuation*c.ownership*.93,world={
 case "sellstake":if(c)ask("Selg eierandel","Prosentpoeng",10,v=>{const n=num(v)/100;if(n<=0||n>c.ownership){notice("Ugyldig eierandel.");return}const price=c.valuation*n*.93,ownership=c.ownership-n,world={...s,cash:s.cash+price,companies:s.companies.map(x=>x===c?{...c,ownership}:x).filter(x=>x.ownership>=.000001)};decide("Bekreft salg av eierandel","Du får 93 % av verdien på andelen. Din andel av fremtidige inntekter og kostnader blir mindre.",world,()=>{s.cash+=price;c.ownership=ownership;log("Eierandel solgt",price);if(c.ownership<.000001)remove(c.id);changed()},row("Eierandel",pct(c.ownership*100)+" → "+pct(ownership*100)))});return;
 case "buystake":if(c)ask("Kjøp eierandel","Prosentpoeng",5,v=>{const n=num(v)/100;if(!(n>0&&n<=1-c.ownership+.000001)){notice("Ugyldig eierandel.");return}const ownership=Math.min(1,c.ownership+n),cost=c.valuation*(ownership-c.ownership)*1.07;decideCompany(c,"Bekreft kjøp av eierandel","Du betaler 107 % av verdien på andelen. Din andel av selskapets fremtidige inntekter og kostnader blir større.",{ownership},cost,"Eierandel",row("Eierandel",pct(c.ownership*100)+" → "+pct(ownership*100)))});return;
 case "ipo":if(c&&!c.listed&&c.age>=12&&c.valuation>=100000&&c.ownership>=.7){const proceeds=c.valuation*.2*.93,ownership=c.ownership-.2,world={...s,cash:s.cash+proceeds,companies:s.companies.map(x=>x===c?{...c,ownership,listed:true}:x)};decide("Børsnotering","Du selger 20 prosentpoeng av selskapet til fiktive aksjonærer og mottar 93 % av andelens verdi. Selskapet blir børsnotert og du mottar en mindre andel av resultatet.",world,()=>{s.cash+=proceeds;c.ownership=ownership;c.listed=true;log("Børsnotering",proceeds);changed()},row("Eierandel",pct(c.ownership*100)+" → "+pct(ownership*100)));}return;
-case "buy":case "sellstock":{const t=s.stocks[id],buy=a==="buy";ask(buy?"Kjøp aksjer":"Selg aksjer","Antall",1,v=>{const n=Number(v);if(!Number.isSafeInteger(n)||n<=0){notice("Skriv inn et positivt heltall.");return}if(buy){if(!spend(n*t.price*1.005,"Aksjekjøp"))return;ensurePortfolio().invested+=n*t.price*1.005;t.shares+=n}else{if(n>t.shares){notice("Ikke nok aksjer.");return}ensurePortfolio().invested-=n*t.price*.995;t.shares-=n;s.cash+=n*t.price*.995;log("Aksjesalg",n*t.price*.995)}changed()});return}
-case "estatebuy":{const f=PROPERTY[id];if(!f)return;const property={type:id,value:f[1],occupancy:.85,condition:100,maintenance:false},world={...s,cash:s.cash-f[1],properties:[...s.properties,property]};decide("Kjøp "+f[0],"Eiendommen gir månedlig leieinntekt, avhengig av belegg og tilstand. Markedsverdien kan endres.",world,()=>{if(spend(f[1],"Eiendomskjøp")){s.properties.push(property);changed()}},row("Startbelegg","85 %")+row("Estimert leie",money(f[2]*.85))+row("Månedlige kostnader",money(f[3])));return}
+case "buy":case "sellstock":{const t=s.stocks[id],buy=a==="buy";ask(buy?"Kjøp aksjer":"Selg aksjer","Antall",1,v=>{const n=Number(v);if(!Number.isSafeInteger(n)||n<=0){notice("Skriv inn et positivt heltall.");return}if(buy){if(!spend(n*t.price*1.005,"Aksjekjøp"))return;ensurePortfolio().invested+=n*t.price*1.005;t.shares+=n}else{if(n>t.shares){notice("Ikke nok aksjer.");return}ensurePortfolio().invested-=n*t.price*.995;t.shares-=n;s.cash+=n*t.price*.995;log("Aksjesalg",n*t.price*.995)}statsPlay("stock");changed()});return}
+case "estatebuy":{const f=PROPERTY[id];if(!f)return;const property={type:id,value:f[1],occupancy:.85,condition:100,maintenance:false},world={...s,cash:s.cash-f[1],properties:[...s.properties,property]};decide("Kjøp "+f[0],"Eiendommen gir månedlig leieinntekt, avhengig av belegg og tilstand. Markedsverdien kan endres.",world,()=>{if(spend(f[1],"Eiendomskjøp")){s.properties.push(property);statsPlay("estate");changed()}},row("Startbelegg","85 %")+row("Estimert leie",money(f[2]*.85))+row("Månedlige kostnader",money(f[3])));return}
 case "propertymaintenance":{const p=s.properties[id];if(!p)return;const after={...p,maintenance:!p.maintenance},world={...s,properties:s.properties.map((x,i)=>i===id?after:x)};decide(after.maintenance?"Start eiendomsvedlikehold":"Stopp eiendomsvedlikehold","Vedlikehold tilfører 2,2 prosentpoeng til tilstanden hver måned (normal slitasje er 1,5). Månedlig kostnad er 0,15 % av eiendommens markedsverdi.",world,()=>{Object.assign(p,after);changed()});return}
 case "renovate":{const p=s.properties[id];if(!p)return;if(p.condition>=99&&p.occupancy>=.99){notice("Eiendommen er allerede i god stand.");return}const cost=p.value*.05,after={...p,condition:Math.min(100,p.condition+25),occupancy:Math.min(1,p.occupancy+.1)},world={...s,cash:s.cash-cost,properties:s.properties.map((x,i)=>i===id?after:x)};decide("Moderniser eiendom","Øker tilstanden og normalt leieinntekten gjennom bedre belegg.",world,()=>{if(spend(cost,"Modernisering")){Object.assign(p,after);changed()}},row("Tilstand",pct(p.condition)+" → "+pct(after.condition))+row("Belegg",pct(p.occupancy*100)+" → "+pct(after.occupancy*100)));return}
-case "sellestate":{const p=s.properties[id];if(!p)return;const price=p.value*.95,world={...s,cash:s.cash+price,properties:s.properties.filter((_,i)=>i!==id)};decide("Selg eiendom","Du får 95 % av nåværende markedsverdi. Leieinntekten og eiendommens videre driftskostnader forsvinner.",world,()=>{s.cash+=price;log("Eiendomssalg",price);s.properties.splice(id,1);changed()},row("Salgspris",money(price)));return}
+case "sellestate":{const p=s.properties[id];if(!p)return;const price=p.value*.95,world={...s,cash:s.cash+price,properties:s.properties.filter((_,i)=>i!==id)};decide("Selg eiendom","Du får 95 % av nåværende markedsverdi. Leieinntekten og eiendommens videre driftskostnader forsvinner.",world,()=>{s.cash+=price;log("Eiendomssalg",price);s.properties.splice(id,1);statsPlay("estate");changed()},row("Salgspris",money(price)));return}
 case "executive":case "dismiss":{const e=LEADERS[id],hire=a==="executive";if(!e||hire===s.leaders.includes(id))return;const world={...s,cash:s.cash-(hire?e[2]:0),leaders:hire?[...s.leaders,id]:s.leaders.filter(i=>i!==id)};decide(hire?"Rekrutter "+e[0]:"Avslutt arbeidsforhold",LEADER_INFO[e[1]]+" Bonusen "+(hire?"legges til":"fjernes")+".",world,()=>{if(hire&&!spend(e[2],"Rekruttering"))return;s.leaders=world.leaders;changed()},row("Månedslønn",hire?"+ "+money(e[3]):"− "+money(e[3])));return}
 case "contract":{const o=CONTRACTS[id];if(!o||s.contracts.some(c=>c.name===o[0]))return;if(revenue()<o[4]+sum(s.contracts,c=>c.requirement)){notice("Utilstrekkelig omsetning.");return}const contract={name:o[0],income:o[2],remaining:o[3],requirement:o[4]},world={...s,cash:s.cash-o[1],contracts:[...s.contracts,contract]};decide("Inngå forretningsavtale","Avtalen gir en månedlig inntekt så lenge du har nok omsetning. Synker omsetningen, reduseres utbetalingen forholdsmessig.",world,()=>{if(spend(o[1],"Kontrakt")){s.contracts.push(contract);changed()}},row("Maksimal månedsinntekt",money(o[2]))+row("Varighet",o[3]+" måneder")+row("Omsetningskrav",money(o[4])));return}
 case "event":{const e=s.event;if(!e)return;modal("Oppkjøpstilbud",row("Bransje",F[e.sector][0])+row("Pris",money(e.price))+actions(btn("Kjøp 100 %","eventbuy",100),btn("Kjøp 51 %","eventbuy",51),btn("Avslå","eventreject","",true)));return}
@@ -460,7 +529,8 @@ case "confirm":{const cb=callback,v=$("entry")?.value||"";close();if(cb)cb(v);re
 default:return}
 changed()}
 function boot(){
-document.getElementById("empire").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;flashAction6(b);try{if(b.dataset.page){close();page=b.dataset.page;selected=null;stockSelected=null;render()}else if(b.dataset.a){action(b.dataset.a,b.dataset.id)}}catch(err){console.error(err);notice("Spillfeil: "+err.message)}});
+document.addEventListener?.("visibilitychange",()=>{statsLastClick=null});
+document.getElementById("empire").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;statsTouch();flashAction6(b);try{if(b.dataset.page){close();page=b.dataset.page;selected=null;stockSelected=null;render()}else if(b.dataset.a){action(b.dataset.a,b.dataset.id)}}catch(err){console.error(err);notice("Spillfeil: "+err.message)}});
 const versionLabel=document.querySelector?.("#empire header small");if(versionLabel)versionLabel.textContent="GOLD EDITION · "+VERSION;
 progress();recordPortfolio();render();save();
 if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Frakoblet modus kunne ikke aktiveres.",err));

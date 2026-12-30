@@ -1,8 +1,14 @@
-# EMPIRE – Gold Edition 6.0
+# EMPIRE – Gold Edition 6.1
 
 Et fiktivt økonomispill. Alle beløp, selskaper og finansmarkeder er spillets egne simuleringer; ingen ekte penger, reklame, kjøp i appen eller betalingsfunksjoner.
 
-## Nytt i 6.0
+## Nytt i 6.1
+
+- Frivillig, aggregert statistikk med valg på startsiden, oversikten og Profil. Ingen konto, navn, spiller-ID eller spillagring sendes.
+- Dagsdata i Supabase: åpninger, spilte økter, kjøp/etablering, bruk av faner, fremdriftsnivå og anslåtte aktive minutter. Spillere kan avslå eller trekke tilbake valget.
+- Det er ikke mulig å telle unike personer, og eldre spilløkter kan ikke gjenopprettes. Tall kan mangle ved frakoblet bruk eller avslag, og åpne tellepunkter kan manipuleres.
+
+## Beholdt fra 6.0
 
 - Ny svart/gull-forside med bysilhuett og symboler. Eksisterende spillere ser egen konsernverdi når de åpner startsiden fra Profil.
 - Tydelig knapprespons med visuelt trykk, registrert valg og egen bekreftelse på lagrede endringer. Feilmeldinger vises separat.
@@ -10,9 +16,9 @@ Et fiktivt økonomispill. Alle beløp, selskaper og finansmarkeder er spillets e
 - Kompakte aksjekort med små kursgrafer og kursendring. Månedsrapport med grafisk oversikt over inntekter, kostnader og resultat.
 - Beholder alle 14 bransjene, 8 markeder, eiendom, selskapsstyring, fusjoner, oppkjøp, finansiering, makroøkonomi, ledelse, konsernstruktur, verdenskart, hovedkontor, karriere og 64 samlermål.
 - Syvtrinns omvisning og spillhåndbok fra 5.0. Før/etter-analysen viser konsekvenser av blant annet landbytte, ansettelse, strategi og fusjon før bekreftelse. Estimatene er basert på gjeldende simulert marked; fremtidig utvikling kan avvike.
-- Innlogging, e-post, SMS, skybackup og spillerstatistikk på nett er **bevisst ikke inkludert** i denne utgaven.
+- Innlogging, e-post, SMS og skybackup er fortsatt ikke inkludert.
 
-## Oppdater fra 5.0
+## Oppdater fra 6.0
 
 1. Åpne det gamle spillet og eksporter gjerne en sikkerhetskopi via **Profil → Eksporter**. Behold den på enheten.
 2. Pakk ut ZIP-filen i Filer på iPhone eller på PC-en.
@@ -24,6 +30,8 @@ Spillet bruker samme lokale lagringsnøkkel som tidligere versjoner. Historiske 
 
 ## Drift og personvern
 
-Ingen konto, betalingskort, domene eller ekstern tjeneste kreves for denne utgaven. Spillet kjører som statiske filer på samme gratis GitHub Pages-oppsett. Det har ingen nettbasert registrering, sporing eller automatiske utsendinger. Spilldata lagres i nettleserens lokale lagring, ikke på en server. Sletting av nettleserdata kan fjerne progresjonen. Spillet har service worker for frakoblet bruk etter første vellykkede innlasting på HTTPS.
+Ingen konto, betalingskort eller eget domene kreves for å spille. Spillet kjører på samme GitHub Pages-oppsett. Etter frivillig valg sender spillet kun en fast hendelseskategori til Supabase, som summeres per dag. Selve spilldataene lagres kun lokalt. Standardinnstillingen er av. Teknisk nettverkslogging hos nettleverandørene kan forekomme. Statistikken kan slås av i Profil. Sletting av nettleserdata kan fjerne progresjonen. Spillet har service worker for frakoblet bruk etter første vellykkede innlasting på HTTPS.
 
 På iPhone: åpne i Safari, trykk Del → Legg til på Hjem-skjerm.
+
+Statistikkpanelet for eier: https://supabase.com/dashboard/project/dhxkxfyglzsnytzzdmqf/explorer/notebook/289b91ed-78b2-47ef-b2f2-6a964948ca0d

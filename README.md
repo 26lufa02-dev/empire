@@ -1,19 +1,29 @@
-# Empire – Gold Edition 5.0
+# EMPIRE – Gold Edition 6.0
 
-Et norskspråklig, fiktivt økonomi- og strategispill. Alle penger, selskaper, lån og markeder er simulerte. Ingen konto, annonser, ekte penger eller sporing.
+Et fiktivt økonomispill. Alle beløp, selskaper og finansmarkeder er spillets egne simuleringer; ingen ekte penger, reklame, kjøp i appen eller betalingsfunksjoner.
 
-## Nytt i 5.0
-- Visuell omvisning og før/etter-analyser av beslutninger.
-- Hurtigvalg og enkel/avansert selskapsstyring.
-- Karriere, samlermerker og hovedkontorer som låses opp med formuesrekorden.
-- Skjematisk verdenskart med åtte land, organisasjonskart og merkevarevalg.
-- Styremøter med beregnede strategiforslag, valgfri lydeffekt og inntil tre spillmåneder etter eksplisitt bekreftelse. Ingen bakgrunnssimulering.
+## Nytt i 6.0
 
-Hovedkontor og merkevarer er visuelle tilpasninger, uten økonomiske bonuser. Beregninger er estimater ved dagens markedsforhold.
+- Ny svart/gull-forside med bysilhuett og symboler. Eksisterende spillere ser egen konsernverdi når de åpner startsiden fra Profil.
+- Tydelig knapprespons med visuelt trykk, registrert valg og egen bekreftelse på lagrede endringer. Feilmeldinger vises separat.
+- Samlet aksjeportefølje på tvers av alle eide selskaper. Graf for markedsverdi og netto investerte beløp, perioder på 6, 12 og 36 måneder eller hele den registrerte perioden (opptil 240 måneder). Fordeling, utbytte, nettoresultat med gebyr og filter for egne aksjer.
+- Kompakte aksjekort med små kursgrafer og kursendring. Månedsrapport med grafisk oversikt over inntekter, kostnader og resultat.
+- Beholder alle 14 bransjene, 8 markeder, eiendom, selskapsstyring, fusjoner, oppkjøp, finansiering, makroøkonomi, ledelse, konsernstruktur, verdenskart, hovedkontor, karriere og 64 samlermål.
+- Syvtrinns omvisning og spillhåndbok fra 5.0. Før/etter-analysen viser konsekvenser av blant annet landbytte, ansettelse, strategi og fusjon før bekreftelse. Estimatene er basert på gjeldende simulert marked; fremtidig utvikling kan avvike.
+- Innlogging, e-post, SMS, skybackup og spillerstatistikk på nett er **bevisst ikke inkludert** i denne utgaven.
 
-## Oppdater eksisterende nettsted
-Last opp erstatningsfilene i rotmappen på main-grenen i GitHub-repositoriet. Behold øvrige eksisterende filer, inkludert manifest, ikoner, verifiseringsfiler og lisens. Velg Commit changes direkte til main. Vent på en vellykket GitHub Pages-deploy og åpne den samme nettadressen på nytt.
+## Oppdater fra 5.0
 
-Spillet bruker samme lokale lagringsnøkkel som 4.0 og 4.1. Progresjon beholdes normalt i samme nettleser på samme nettadresse. Ta alltid en sikkerhetskopi (Profil → Eksporter) før oppdatering. Ved behov kan sikkerhetskopien importeres fra Profil → Importer.
+1. Åpne det gamle spillet og eksporter gjerne en sikkerhetskopi via **Profil → Eksporter**. Behold den på enheten.
+2. Pakk ut ZIP-filen i Filer på iPhone eller på PC-en.
+3. Åpne mappen **Publiser** og last opp filene inni den til samme GitHub-repository, i roten av main-grenen. Ikke last opp ZIP-filen eller mappen som sådan.
+4. Velg **Commit changes**. Ikke slett LICENCE, Google-verifiseringsfiler eller andre egne filer.
+5. Vent på GitHub Pages. Spilladressen er uendret. Lukk og åpne spillet på nytt ved behov. Ikke slett nettstedsdata for å oppdatere.
 
-På iPhone: åpne nettadressen i Safari, velg Del → Legg til på Hjem-skjerm. Appen kan brukes frakoblet etter at nettleseren har lastet og lagret filene.
+Spillet bruker samme lokale lagringsnøkkel som tidligere versjoner. Historiske beholdninger fra før 6.0 finnes ikke, så eksisterende aksjer settes til markedsverdien ved migrering. Nye data registreres fra oppdateringsmåneden. Sikkerhetskopier fra tidligere versjoner kan importeres i Profil.
+
+## Drift og personvern
+
+Ingen konto, betalingskort, domene eller ekstern tjeneste kreves for denne utgaven. Spillet kjører som statiske filer på samme gratis GitHub Pages-oppsett. Det har ingen nettbasert registrering, sporing eller automatiske utsendinger. Spilldata lagres i nettleserens lokale lagring, ikke på en server. Sletting av nettleserdata kan fjerne progresjonen. Spillet har service worker for frakoblet bruk etter første vellykkede innlasting på HTTPS.
+
+På iPhone: åpne i Safari, trykk Del → Legg til på Hjem-skjerm.

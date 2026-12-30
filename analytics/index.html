@@ -18,7 +18,7 @@
 <body>
 <main>
 <header class="top">
-  <div class="brand"><img src="./icon-192.png" width="52" height="52" alt=""><div><span class="wordmark">EMPIRE</span><span class="sub">ANALYTICS · 1.1</span></div></div>
+  <div class="brand"><img src="./icon-192.png" width="52" height="52" alt=""><div><span class="wordmark">EMPIRE</span><span class="sub">ANALYTICS · 1.2</span></div></div>
   <button type="button" class="quiet" id="logout" hidden>Logg ut</button>
 </header>
 <section id="login" class="panel login">
@@ -45,15 +45,17 @@
     <article class="panel metric"><span class="metric-icon">◷</span><span>Aktiv spilletid</span><strong id="active_minute">–</strong><small>Registrerte minutter</small></article>
     <article class="panel metric"><span class="metric-icon">▥</span><span>Selskapsaktivitet</span><strong id="company">–</strong><small>Økter med hendelsen</small></article>
   </div>
+  <article class="panel"><h2>Nøkkeltall</h2><div class="metrics compact-metrics"><div><small>Besøk i dag</small><strong id="today-visit">–</strong></div><div><small>Spilløkter i dag</small><strong id="today-play">–</strong></div><div><small>Aktive min. per registrert besøk</small><strong id="avg-min">–</strong></div><div><small>Dager med aktivitet</small><strong id="active-days">–</strong></div><div><small>Besøk med spillaktivitet (forholdstall)</small><strong id="play-ratio">–</strong></div><div><small>Høyeste daglige besøk</small><strong id="peak-visit">–</strong></div></div><p class="fine">Forholdstall kan overstige 100 %: hendelser registreres separat, ikke per identifisert spiller.</p></article>
   <article class="panel chart-panel">
     <div class="heading"><div><h2>Utvikling over tid</h2><p>Daglig aktivitet</p></div><span id="range-label" class="fine"></span></div>
     <div class="legend"><span><i class="gold-dot"></i>Besøk</span><span><i class="green-dot"></i>Spilløkter</span></div>
     <canvas id="chart" aria-label="Graf for besøk og spilløkter over tid" role="img"></canvas>
     <div id="chart-empty" class="empty" hidden>Ingen registrert aktivitet i perioden ennå.</div>
-    <details><summary>Se daglige tall</summary><div class="table-scroll"><table><thead><tr><th>Dato</th><th>Besøk</th><th>Spilløkter</th></tr></thead><tbody id="day-rows"></tbody></table></div></details>
+    <details><summary>Se daglige tall</summary><div class="table-scroll"><table><thead><tr><th>Dato</th><th>Besøk</th><th>Spilløkter</th><th>Minutter</th><th>Selskap</th><th>Aksjer</th><th>Eiendom</th><th>Konsernmeny</th><th>Markedsmeny</th><th>Bankmeny</th><th>1 år</th><th>5 år</th></tr></thead><tbody id="day-rows"></tbody></table></div></details>
   </article>
   <article class="panel"><h2>Hva brukes?</h2><p>Registrerte økter med hver handling eller meny.</p><div id="activity" class="bars"></div></article>
   <article class="panel"><h2>Karriere</h2><p>Økter med registrerte milepæler.</p><div class="career"><div><strong id="year">–</strong><span>Minst 1 spillår</span></div><div><strong id="five_years">–</strong><span>Minst 5 spillår</span></div></div></article>
+  <article class="panel"><h2>Frivillig konsernrangering</h2><p>Publiserte, uverifiserte øyeblikksbilder. Ikke unike spillere. Ingen personopplysninger som navn eller e-post vises.</p><div id="ranking-summary" class="metrics compact-metrics"></div><p id="ranking-status" class="fine" role="status"></p><details><summary>Se de største publiserte konsernene</summary><div class="table-scroll"><table><thead><tr><th>Konsern</th><th>Formue (spillkr)</th><th>Selskaper</th><th>Måneder</th><th>Liga</th></tr></thead><tbody id="ranking-rows"></tbody></table></div></details></article>
   <details class="panel"><summary>Slik tolkes tallene</summary><p>Kun spillere som frivillig har aktivert statistikk, bidrar. Besøk og spilløkter er hendelser per åpning, ikke unike personer. En person kan telle flere ganger. Aktiv spilletid er et estimat fra korte intervaller mellom handlinger. Gamle besøk før målingen kan ikke hentes tilbake. Tallene er omtrentlige og kan påvirkes av nettfeil eller misbruk av den offentlige tellefunksjonen.</p><p>Ingen navn, e-post, posisjon eller individuelle spillprofiler samles inn av denne statistikkfunksjonen. Datoer følger norsk tid. Tall oppdateres automatisk hvert minutt mens siden er synlig.</p></details>
 </section>
 <footer><a href="../">Åpne Empire-spillet</a><span>EMPIRE · ADMIN</span></footer>

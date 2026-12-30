@@ -317,3 +317,4 @@ html{color-scheme:dark}body{margin:0;background:#0b0c0f}
 #empire .welcome-wordmark{letter-spacing:clamp(6px,2vw,13px)}
 @media(min-width:600px){#empire .card{padding:23px}#empire .month62>b{font-size:12px}#empire .month62plot{height:145px}}
 @media(max-width:360px){#empire .card{padding:14px}#empire .section62 h3{font-size:16px}#empire .report62{gap:3px}#empire .month62>b{font-size:9px}}
+.sound-slider{display:grid;gap:9px;margin:18px 0;color:var(--muted,#aaa);font-size:.9rem}.sound-slider input{width:100%;accent-color:#d9b76b;min-height:36px}

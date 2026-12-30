@@ -1,8 +1,16 @@
-# EMPIRE – Gold Edition 6.2
+# EMPIRE – Gold Edition 6.3
 
 Et fiktivt økonomispill. Alle beløp, selskaper og finansmarkeder er spillets egne simuleringer; ingen ekte penger, reklame, kjøp i appen eller betalingsfunksjoner.
 
-## Nytt i 6.2 – Executive Edition
+## Nytt i 6.3 – Executive & Community Edition
+
+- Frivillig delegert drift mellom økter. Maks 48 timer fravær gir maksimalt en halv simulert måneds drift. Kun aktive, delegerte selskaper. Kontantreserve, løpende driftskostnader, skatt og forholdsmessig vedlikehold inngår. Ingen spillmåneder, markedspriser, utbytte eller avtaler endres. Rapporter om inntekter, utgifter og nettoresultat ved retur.
+- Original bakgrunnsmusikk og forskjellige knappelyder; separate voluminnstillinger og lydtest i Profil. Brukerens klikk aktiverer lyd. Lyd stopper når appen skjules.
+- Frivillig offentlig spillerrangering med generert fiktivt konsernnavn, nettoformue, antall selskaper, spillmåned, liga og oppdateringsdato. Ingen ekte navn eller e-post. En lokal pseudonym identitet og en hemmelig redigeringsnøkkel brukes for å oppdatere eller fjerne egen score; ikke slett nettleserdata før du eventuelt fjerner scoren. Ingen automatisk publisering. Scores er uverifiserte fordi spillet lagres lokalt. Rangeringen krever nett, øvrig spill fungerer uten.
+- Analytics 1.2: dagens besøk, dagens spilløkter, aktive minutter per registrert besøk, aktive dager, forholdstall, toppdag, detaljert dagstabell og oversikt over frivillig publiserte konserner.
+- Ingen nye betalte tjenester; den eksisterende Supabase-gratisplanen brukes. Gratisplanens kvoter gjelder.
+
+## Beholdt fra 6.2 – Executive Edition
 
 - Kontrollsenter med visuelle inntekter, kostnader, skatt, likviditetsreserve, driftsmargin og oversikt over de siste seks avsluttede spillmånedene.
 - Driftsanalyse: kapasitet, etterspørsel og kapasitetsutnyttelse basert på den faktiske spillmotoren. Forklarer flaskehalsen i hvert selskap.
@@ -10,7 +18,7 @@ Et fiktivt økonomispill. Alle beløp, selskaper og finansmarkeder er spillets e
 - Scenarioanalyse i Bank og Oversikt: test redusert etterspørsel med 5, 15 eller 30 prosent. Simuleringen endrer ikke lagringen, markedet eller spilltiden.
 - Søk, filtrering og sortering av selskaper. Ny bransjefordeling, største enkeltposisjon og sortering på børsen.
 - Polert grensesnitt, bedre kontrast, målere, grafer og knappfokus.
-- Ingen nye betalte tjenester, ingen ny spillerkonto eller ekstra innsamling av spillerdata.
+- Ingen ny spillerkonto. Eksisterende aggregert statistikk er uendret. Den nye frivillige rangeringen lagrer separat en publisert score og fiktiv identitet.
 
 ## Beholdt fra 6.1
 
@@ -28,7 +36,7 @@ Et fiktivt økonomispill. Alle beløp, selskaper og finansmarkeder er spillets e
 - Syvtrinns omvisning og spillhåndbok fra 5.0. Før/etter-analysen viser konsekvenser av blant annet landbytte, ansettelse, strategi og fusjon før bekreftelse. Estimatene er basert på gjeldende simulert marked; fremtidig utvikling kan avvike.
 - Innlogging, e-post, SMS og skybackup er fortsatt ikke inkludert.
 
-## Oppdater fra 6.1 (eller eldre)
+## Oppdater fra 6.2 (eller eldre)
 
 1. Åpne det gamle spillet og eksporter gjerne en sikkerhetskopi via **Profil → Eksporter**. Behold den på enheten.
 2. Pakk ut ZIP-filen i Filer på iPhone eller på PC-en.

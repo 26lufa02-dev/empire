@@ -265,3 +265,55 @@ html{color-scheme:dark}body{margin:0;background:#0b0c0f}
 #empire #emp-notice{z-index:70}
 @media(max-width:360px){#empire .stock-row{grid-template-columns:minmax(0,1fr) 43px minmax(62px,auto) 8px;gap:5px;padding:11px 8px}#empire .welcome-icons svg{width:23px;height:23px}#empire .welcome-edition{margin-bottom:19px}#empire .welcome6,#empire .welcome-inner{min-height:360px}}
 @media(prefers-reduced-motion:reduce){#empire button:not(:disabled):active,#empire button.pressed6{transform:none}}
+
+/* 6.2: a consistent executive dashboard, optimized for touch and large numbers. */
+#empire{--gold:#e9c980;--muted:#b2b3bd;background:radial-gradient(ellipse at 12% 0%,#30291c 0%,transparent 34%),radial-gradient(ellipse at 100% 30%,#1a222c55,transparent 40%),#0c0e13}
+#empire main{max-width:780px}
+#empire .card{border-radius:21px;background:linear-gradient(150deg,#21252c,#16191f 75%);border-color:#d8c7a81a;padding:19px}
+#empire .card.hero{background:radial-gradient(ellipse at 0 0,#9d74322b,transparent 70%),linear-gradient(135deg,#28282a,#151820 80%);border-color:#e3bd6c50}
+#empire .metric{background:#10131a80;border-color:#c4c6d513}
+#empire .section62{display:flex;align-items:center;gap:13px;margin-bottom:18px}
+#empire .section62 h3{font-size:18px;line-height:1.2;margin:0 0 3px}
+#empire .section62 small{font-size:12px;display:block;line-height:1.35}
+#empire .section62-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:linear-gradient(135deg,#bfa15e32,#c1a36c0d);color:#f1d08a;border:1px solid #e1c17b36}
+#empire .section62-icon svg{width:24px;height:24px}
+#empire .status62{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:11px 12px;border-radius:12px;background:#11292080;color:#a2dfbb;margin:0 0 17px;border:1px solid #88ce9c24}
+#empire .status62.caution{background:#49361e65;color:#f1cc8c;border-color:#dbac5a29}
+#empire .status62.critical{background:#51262d60;color:#f1a3a3;border-color:#d9868629}
+#empire .status62 i{width:8px;height:8px;border-radius:100%;background:currentColor;flex-shrink:0}
+#empire .status62 b{font-size:13px}
+#empire .status62 small{margin-left:auto;font-size:11px;color:inherit}
+#empire .measure62{margin:12px 0}
+#empire .measure62 b{font-size:13px;text-align:right;overflow-wrap:anywhere}
+#empire .measure62 .row{align-items:baseline}
+#empire .track62{height:9px;margin-top:7px;background:#070b12;border-radius:9px;overflow:hidden}
+#empire .track62 i{height:100%;display:block;border-radius:9px;background:linear-gradient(90deg,#a17e43,#f0d08d)}
+#empire .track62 i.green{background:linear-gradient(90deg,#44876c,#8cdbb2)}
+#empire .track62 i.red{background:linear-gradient(90deg,#a15864,#ef9b9b)}
+#empire .track62 i.blue{background:linear-gradient(90deg,#536c99,#a2bff1)}
+#empire .report62{display:grid;grid-template-columns:repeat(auto-fit,minmax(38px,1fr));gap:5px;margin:10px 0 12px}
+#empire .month62{text-align:center;min-width:0}
+#empire .month62plot{height:116px;position:relative;background:linear-gradient(#172b2255 0 50%,#311c2355 50% 100%);border-radius:9px;overflow:hidden}
+#empire .month62zero{position:absolute;top:50%;width:100%;height:1px;background:#ffffff39}
+#empire .month62plot i{position:absolute;left:20%;right:20%;min-height:1px;border-radius:4px 4px 0 0}
+#empire .month62plot i.up{bottom:50%;background:linear-gradient(#91d7b3,#43846c)}
+#empire .month62plot i.down{top:50%;border-radius:0 0 4px 4px;background:linear-gradient(#a35a65,#eb9294)}
+#empire .month62>small{display:block;margin:6px 0 3px;text-transform:capitalize}
+#empire .month62>b{font-size:10px;display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;line-height:1.3}
+#empire .empty62{display:flex;align-items:center;gap:10px;margin:10px 0 16px;padding:14px;background:#0f131a;border-radius:12px}
+#empire .empty62 svg{width:29px;height:29px;flex-shrink:0;color:var(--gold)}
+#empire .empty62 small{display:block;margin-top:3px}
+#empire .plan62{padding:15px;margin:10px 0;background:#12161d;border:1px solid #e3c38122;border-radius:15px}
+#empire .plan62 h3{margin:0;font-size:15px}
+#empire .plan62 .row>b{overflow-wrap:anywhere;text-align:right}
+#empire .plan62>button,#empire .card>button[data-a="planner62"],#empire .card>button[data-a="scenario62"]{width:100%;margin:9px 0}
+#empire .filter62{display:grid;gap:5px;margin-bottom:10px}
+#empire .filter62 label{color:var(--muted);font-size:12px;font-weight:600}
+#empire .filter62 input,#empire .filter62 select{width:100%;min-width:0;background:#0e1118;border:1px solid #d1c7b43a;color:#f5f2ec;padding:12px;font-size:16px}
+#empire .filter62 .tabs{margin:6px 0 10px}
+#empire button:focus-visible,#empire input:focus-visible,#empire select:focus-visible{outline:3px solid #e9ca82;outline-offset:2px}
+#empire button:not(:disabled):active,#empire button.pressed6{box-shadow:0 0 0 2px #f8df9b,0 0 20px #e9ca8240;filter:brightness(1.2)}
+#empire .welcome6{border-color:#ead29766;box-shadow:0 12px 60px #b5903717}
+#empire .welcome-wordmark{letter-spacing:clamp(6px,2vw,13px)}
+@media(min-width:600px){#empire .card{padding:23px}#empire .month62>b{font-size:12px}#empire .month62plot{height:145px}}
+@media(max-width:360px){#empire .card{padding:14px}#empire .section62 h3{font-size:16px}#empire .report62{gap:3px}#empire .month62>b{font-size:9px}}

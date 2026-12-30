@@ -1,11 +1,13 @@
 const PREFIX="empire-gold-"+self.registration.scope+"-";
-const CACHE=PREFIX+"6.1-statistics-1";
+const CACHE=PREFIX+"6.2-gold-1";
 const FILES=["./","./index.html","./style.css","./game.js","./manifest.json","./icon-192.png","./icon-512.png","./icon-180.png"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{
   const request=event.request,url=new URL(request.url);
   if(request.method!=="GET"||!url.href.startsWith(self.registration.scope)||url.origin!==self.location.origin)return;
+  const analyticsPath=new URL("./analytics/",self.registration.scope).pathname;
+  if(url.pathname===analyticsPath.slice(0,-1)||url.pathname.startsWith(analyticsPath))return;
   const allowed=FILES.some(path=>new URL(path,self.registration.scope).pathname===url.pathname);
   if(!allowed&&request.mode!=="navigate")return;
   event.respondWith(fetch(request).then(response=>{

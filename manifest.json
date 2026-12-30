@@ -1,7 +1,7 @@
 {
-  "name": "Empire – Gold Edition",
-  "short_name": "Empire",
-  "description": "Bygg ditt eget konsern i et fiktivt økonomispill.",
+  "name": "Crown of Capital",
+  "short_name": "Crown Capital",
+  "description": "Bygg et globalt konsern i Crown of Capital. Kjøp selskaper, invester i aksjer og styr økonomien i et gratis strategispill med fiktive penger.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -10,7 +10,17 @@
   "theme_color": "#0b0c0f",
   "lang": "nb",
   "icons": [
-    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
-    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }

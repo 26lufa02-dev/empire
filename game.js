@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const VERSION="6.3", KEY="empire-v40";
+const VERSION="6.5", KEY="empire-v40";
 const F=[
 ["Handel",2500,1200,650,180],["Teknologi",12000,5000,2500,350],["Eiendom",35000,8500,3500,250],["Energi",90000,22000,12000,450],["Finans",180000,45000,25000,650],["Industri",350000,85000,50000,500],["Transport",55000,14000,8000,400],["Hotell",120000,30000,17000,450],["Media",18000,6500,3200,300],["Forsikring",220000,55000,34000,600],["Helse",280000,65000,38000,700],["Telekommunikasjon",850000,180000,110000,850],["Infrastruktur",2500000,480000,290000,1000],["Luftfart",5000000,950000,650000,1500]];
 const LAND=[["Norge",1,0],["Sverige",1.15,3000],["Danmark",1.22,5000],["Tyskland",1.5,15000],["USA",1.8,35000],["Storbritannia",1.65,25000],["Sveits",1.7,40000],["Japan",1.9,60000]];
@@ -16,7 +16,7 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),rand=(a,b)=>a+Math.random()*(b-a)
 const money=n=>Math.round(num(n)).toLocaleString("nb-NO")+" kr",pct=n=>num(n).toFixed(1)+" %",esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arr=x=>Array.isArray(x)?x:[];
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
-function fresh(){return {version:VERSION,name:"Empire Holding",cash:10000,debt:0,month:0,nextId:1,companies:[],properties:[],leaders:[],contracts:[],reports:[],transactions:[],history:[10000],news:["Velkommen til Empire"],market:F.map(()=>1),competition:F.map(()=>1),stocks:STOCK.map(t=>({name:t[0],sector:F[t[1]][0],price:t[2],shares:0,history:[t[2]]})),rivals:RIVALS.map(t=>({name:t[0],value:t[1],companies:t[2],sector:t[3],strategy:"balanced"})),acquired:[],milestones:[],achievements:[],quarterReports:[],record:10000,inflation:.025,rate:.05,cycle:0,reputation:50,creditScore:65,difficulty:"normal",advanced:false,delegation:false,tutorial:true,guideStep:0,guideActive:true,guideDone:false,lossMonths:0,bankrupt:false,event:null,opportunity:null,lastNegotiation:-1,completed:false,bestProfit:0,decisions:0,hq:0,hqCountry:0,sound:false,playerAcquisitions:0,welcomeSeen:false,portfolio:null,offline:normalizeOffline63(null),musicLevel:.35,effectsLevel:.65}}
+function fresh(){return {version:VERSION,name:"Crown Holding",cash:10000,debt:0,month:0,nextId:1,companies:[],properties:[],leaders:[],contracts:[],reports:[],transactions:[],history:[10000],news:["Velkommen til Crown of Capital"],market:F.map(()=>1),competition:F.map(()=>1),stocks:STOCK.map(t=>({name:t[0],sector:F[t[1]][0],price:t[2],shares:0,history:[t[2]]})),rivals:RIVALS.map(t=>({name:t[0],value:t[1],companies:t[2],sector:t[3],strategy:"balanced"})),acquired:[],milestones:[],achievements:[],quarterReports:[],record:10000,inflation:.025,rate:.05,cycle:0,reputation:50,creditScore:65,difficulty:"normal",advanced:false,delegation:false,tutorial:true,guideStep:0,guideActive:true,guideDone:false,lossMonths:0,bankrupt:false,event:null,opportunity:null,lastNegotiation:-1,completed:false,bestProfit:0,decisions:0,hq:0,hqCountry:0,sound:false,playerAcquisitions:0,welcomeSeen:false,portfolio:null,offline:normalizeOffline63(null),musicLevel:.35,effectsLevel:.65}}
 function newCompany(name,sector,id,capital,ownership=1,level=1){return {name,sector,id,capital,valuation:capital,ownership,level,staff:0,manager:false,country:0,marketing:0,research:0,price:100,sales:1,operations:1,personnel:1,innovation:1,morale:80,condition:100,relevance:100,loyalty:80,share:5,maintenance:false,development:false,age:0,results:[],valueHistory:[capital],listed:false,paused:false,strategy:"balanced",lossMonths:0,delegated:false,parent:null,synergy:0,brand:"",brandColor:"gold"}}
 function normalize(o){
 const z={...fresh(),...o};
@@ -56,7 +56,7 @@ if(!["yes","no"].includes(statsChoice))statsChoice=null;
 const statsSent=new Set();
 let statsPlaying=false,statsLastClick=null,statsActiveMs=0,statsMinutes=0;
 function statsEnabled(){
- return statsChoice==="yes"&&typeof fetch==="function"&&
+ return statsChoice==="yes"&&read(STATS_PREF)==="yes"&&typeof fetch==="function"&&
  location.origin==="https://26lufa02-dev.github.io"&&location.pathname.startsWith("/empire/");
 }
 function statsSend(event){
@@ -73,14 +73,16 @@ function statsOnce(event){
  statsSent.add(event);statsSend(event);
 }
 function statsPage(){
+ if(read(UNIQUE_PREF64)==="no"||read(STATS_PREF)==="no")uniqueForget64();
  if(!statsEnabled())return;
+ uniquePing64(false);
  statsOnce("visit");
  const events={companies:"companies_tab",market:"market_tab",bank:"bank_tab"};
  if(events[page])statsOnce(events[page]);
 }
 function statsPlay(event){
  if(!statsEnabled())return;
- statsOnce("visit");statsOnce("play");
+ statsOnce("visit");statsOnce("play");uniquePing64(true);
  if(!statsPlaying){statsPlaying=true;statsLastClick=Date.now()}
  if(event)statsOnce(event);
  if(s.month>=12)statsOnce("year");
@@ -101,17 +103,56 @@ function statsTouch(){
 function statsSet(choice){
  statsChoice=choice;
  try{localStorage.setItem(STATS_PREF,JSON.stringify(choice))}catch(e){}
- if(choice!=="yes"){statsPlaying=false;statsLastClick=null;statsActiveMs=0}
+ if(choice!=="yes"){statsPlaying=false;statsLastClick=null;statsActiveMs=0;uniqueSet64("no",false)}
  render(true);
  notice(choice==="yes"?"Frivillig statistikk er på.":"Frivillig statistikk er av.");
 }
 function statsCard(settings=false){
- if(!settings&&statsChoice!==null)return "";
+ if(!settings&&statsChoice!==null)return uniqueCard64(false);
  const state=statsChoice==="yes"?"På":statsChoice==="no"?"Av":"Av – ikke valgt";
- return card(heading("Frivillig spillstatistikk")+p("Vil du dele enkel bruksstatistikk? Det sendes bare kategorier som åpning, gjennomført spillhandling, besøkte faner og anslåtte aktive minutter. Serveren summerer per dag. Ingen navn, e-post, spiller-ID eller lagringsfil sendes. Nettjenesten kan ha vanlige tekniske nettverkslogger.")+
+ return card(heading("Frivillig spillstatistikk")+p("Vil du dele enkel bruksstatistikk? Det sendes bare kategorier som åpning, gjennomført spillhandling, besøkte faner og anslåtte aktive minutter. Serveren summerer per dag. Grunnstatistikken sender ingen navn, e-post, spiller-ID eller lagringsfil. Nettjenesten kan ha vanlige tekniske nettverkslogger.")+
  (settings?row("Statistikk",state):"")+
  actions(btn("Tillat statistikk","statsyes","",true),btn("Spill uten statistikk","statsno","",true))+
- p("Helt frivillig. Spillet fungerer likt uten statistikk. Du kan endre valget i Profil når som helst."));
+ p("Helt frivillig. Spillet fungerer likt uten statistikk. Du kan endre valget i Profil når som helst."))+uniqueCard64(settings);
+}
+
+
+const UNIQUE_PREF64="empire-unique-consent-v1", UNIQUE_DEVICE64="empire-unique-token-v1";
+const osloDay64=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Oslo",year:"numeric",month:"2-digit",day:"2-digit"});
+let uniquePending64=new Set(),uniqueChain64=Promise.resolve();
+function uniqueDate64(){const t=Object.fromEntries(osloDay64.formatToParts(new Date()).map(x=>[x.type,x.value]));return t.year+"-"+t.month+"-"+t.day}
+function uniqueOrigin64(){return typeof fetch==="function"&&location.origin==="https://26lufa02-dev.github.io"&&location.pathname.startsWith("/empire/")}
+function uniqueAllowed64(){return uniqueOrigin64()&&statsEnabled()&&read(UNIQUE_PREF64)==="yes"}
+function uniqueDevice64(){const x=read(UNIQUE_DEVICE64);return x&&typeof x.token==="string"&&/^[a-f0-9]{64}$/.test(x.token)?x:null}
+function uniqueStore64(x){try{localStorage.setItem(UNIQUE_DEVICE64,JSON.stringify(x));return true}catch(_){return false}}
+async function uniqueApi64(name,body){const r=await fetch(STATS_CONFIG.url+"/rest/v1/rpc/empire_unique64_"+name,{method:"POST",headers:{apikey:STATS_CONFIG.key,"Content-Type":"application/json"},body:JSON.stringify(body),credentials:"omit",referrerPolicy:"no-referrer",keepalive:true});return r.ok&&await r.json()===true}
+function uniqueQueue64(key,fn){if(uniquePending64.has(key))return;uniquePending64.add(key);uniqueChain64=uniqueChain64.then(fn).catch(()=>{}).finally(()=>uniquePending64.delete(key))}
+function uniquePing64(play){
+ if(!uniqueAllowed64())return;
+ let x=uniqueDevice64();if(!x){try{const bytes=crypto.getRandomValues(new Uint8Array(32));x={token:Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join(""),visit:"",play:""};if(!uniqueStore64(x))return}catch(_){return}}
+ const day=uniqueDate64(),token=x.token,field=play?"play":"visit";if(x[field]===day)return;
+ uniqueQueue64(token+day+field,async()=>{if(!uniqueAllowed64()||uniqueDevice64()?.token!==token)return;
+ if(await uniqueApi64("record",{p_token:token,p_play:play})){const current=uniqueDevice64();if(current?.token!==token)return;
+ current.visit=day;if(play)current.play=day;uniqueStore64(current)}
+ });
+}
+function uniqueForget64(){
+ const x=uniqueDevice64();if(!x||!uniqueOrigin64()||read(UNIQUE_PREF64)==="yes"&&read(STATS_PREF)==="yes")return;
+ uniqueQueue64(x.token+"forget",async()=>{if(uniqueAllowed64())return;if(await uniqueApi64("forget",{p_token:x.token})&&uniqueDevice64()?.token===x.token){
+ // Retain no token after confirmed deletion; if consent changed meanwhile, issue a new one.
+ try{localStorage.removeItem(UNIQUE_DEVICE64)}catch(_){}if(uniqueAllowed64())uniquePing64(false);
+ }});
+}
+function uniqueSet64(choice,show=true){
+ if(choice==="yes"&&!statsEnabled())return;
+ try{localStorage.setItem(UNIQUE_PREF64,JSON.stringify(choice))}catch(_){return}
+ if(choice==="yes")uniquePing64(false);else uniqueForget64();
+ if(show){render(true);notice(choice==="yes"?"Måling av unike nettlesere er på.":"Måling av unike nettlesere er av. Eventuelle nettleserdata fjernes ved neste vellykkede nettforespørsel.")}
+}
+function uniqueCard64(settings){
+ if(statsChoice!=="yes")return "";const choice=read(UNIQUE_PREF64);if(!settings&&(choice==="yes"||choice==="no"))return "";
+ return card(heading("Frivillig måling av unike nettlesere")+p("Separat valg: Tell denne nettleseren én gang per periode og mål tilbakevendende bruk. En tilfeldig nøkkel opprettes lokalt; serveren lagrer en hash og dato for besøk/spill i opptil 90 dager. Ingen navn, e-post, posisjon eller kobling til konsernrangering. Samme person på flere enheter telles flere ganger.")+
+ (settings?row("Unike nettlesere",choice==="yes"?"På":"Av"):"")+actions(btn("Tillat måling","uniqueYes64","",true,choice==="yes"),btn("Nei takk / slå av","uniqueNo64","",true,choice==="no"))+p("Valgfritt, og kan slås av i Profil. Ved avslag slettes opplysninger knyttet til nøkkelen når nettet er tilgjengelig."));
 }
 
 function save(){if(!document.hidden)offlineTouch63();recordPortfolio();try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){notice("Kunne ikke lagre spillet. Eksporter en sikkerhetskopi.");return false}}
@@ -216,8 +257,9 @@ if(s.event&&s.month>=s.event.expires)s.event=null;if(s.month%3===0&&!s.event){co
 if(s.opportunity&&s.month>=s.opportunity.expires)s.opportunity=null;if(s.month%5===0&&s.companies.length&&!s.opportunity){const c=s.companies[Math.floor(rand(0,s.companies.length))];s.opportunity={company:c.id,cost:F[c.sector][1]*.08,expires:s.month+2}}
 s.lossMonths=s.cash<0?s.lossMonths+1:0;if(s.lossMonths>=3){s.bankrupt=true;news("Betalingsstans. Konsernet må restruktureres.")}
 s.bestProfit=Math.max(num(s.bestProfit),r.net);if(s.month%3===0&&s.reports.length>=3){const reports=s.reports.slice(0,3);s.quarterReports.unshift({date:r.date,net:sum(reports,r=>r.net),income:sum(reports,r=>r.income),wealth:wealth(),rank:rank()});s.quarterReports=s.quarterReports.slice(0,40)}
-const unlocked=progress();s.history.push(wealth());s.history=s.history.slice(-120);save();statsPlay();render(true);const a=advice();
+const unlocked=progress();s.history.push(wealth());s.history=s.history.slice(-120);const saved=save();statsPlay();render(true);const a=advice();
 if(show)modal("Månedsrapport",card('<small>'+esc(r.date)+'</small><div class="big '+(r.net>=0?"positive":"negative")+'">'+(r.net>=0?"+":"")+money(r.net)+'</div>'+monthFlow6(r)+row("Formuesendring",money(wealth()-old)))+'<h3>'+esc(a[0])+'</h3><p>'+esc(a[1])+'</p><details><summary>Fullstendig regnskap</summary>'+ledger(r)+'</details>'+unlockPanel(unlocked));
+if(show&&saved){feedback6("✓ Måned avsluttet","success");soundEffect63("next")}
 return {r,unlocked};
 }finally{advancing=false}}
 const ICONS={home:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',companies:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M8 12h2m4 0h2M8 16h2m4 0h2"/>',market:'<path d="M3 18l6-6 4 4 8-10M15 6h6v6"/>',bank:'<path d="M3 9l9-6 9 6H3zm2 3v6m5-6v6m4-6v6m5-6v6M3 21h18"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0116 0v2"/>',estate:'<path d="M3 10l9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/>',rivals:'<path d="M4 8l4 4 4-8 4 8 4-4-2 12H6z"/>',contracts:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'};
@@ -229,7 +271,7 @@ const heading=t=>'<h3>'+t+'</h3>',p=t=>'<p>'+t+'</p>',eyebrow=t=>'<div class="ey
 function bar(label,v){return row(label,pct(v))+'<div class="progress"><i style="width:'+clamp(v,0,100)+'%;background:'+(v<40?"#e78686":v<70?"#d8b477":"#7bc99e")+'"></i></div>'}
 function tabs(items,active,a){return '<div class="tabs">'+items.map(([id,t])=>'<button data-a="'+a+'" data-id="'+id+'" class="'+(active===id?"on":"")+'" aria-pressed="'+(active===id)+'">'+t+'</button>').join("")+'</div>'}
 function graph(h){h=(h||[]).filter(Number.isFinite);if(!h.length)h=[0];if(h.length===1)h=[h[0],h[0]];const min=Math.min(...h),max=Math.max(...h),points=h.map((v,i)=>[10+i*300/(h.length-1),95-(max===min?.5:(v-min)/(max-min))*80]);let d="M"+points[0].join(" ");for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],m=(a[0]+b[0])/2;d+=" C"+m+" "+a[1]+" "+m+" "+b[1]+" "+b[0]+" "+b[1]}const id="gold"+(++graphId),last=points[points.length-1];return '<svg class="chart" viewBox="0 0 320 110" role="img" aria-label="Historisk utvikling"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5c47a" stop-opacity=".27"/><stop offset="100%" stop-color="#e5c47a" stop-opacity="0"/></linearGradient></defs><path d="M10 25H310 M10 60H310 M10 95H310" stroke="#ffffff12" stroke-dasharray="3 5"/><path d="'+d+' L310 105 L10 105 Z" fill="url(#'+id+')"/><path d="'+d+'" fill="none" stroke="#e5c47a" stroke-width="2.2" stroke-linecap="round"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="#171819" stroke="#f0d99c" stroke-width="2"/></svg>'}
-function notice(t){const el=$("notice");if(!el)return;el.textContent=t;el.style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.style.display="none",3500)}
+function notice(t){const el=$("notice");if(!el)return;if(/^(Ikke nok|Kunne ikke|Ugyldig|Spillfeil|Du har ikke|Ikke oppdatert)/i.test(t)){feedback6("! "+t,"error");soundEffect63("error")}el.textContent=t;el.style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.style.display="none",3500)}
 function modal(t,body,cb=null){callback=cb;$("modal").innerHTML='<h2>'+esc(t)+'</h2>'+body+actions(btn("Lukk","close","",true),cb?btn("Bekreft","confirm"):"");$("overlay").style.display="flex";$("modal").scrollTop=0}
 function close(){$("overlay").style.display="none";callback=null}
 function ask(t,label,value,cb,type="number"){modal(t,'<label>'+esc(label)+'<input id="emp-entry" type="'+type+'" value="'+esc(value)+'"></label>',cb)}
@@ -237,7 +279,7 @@ function ledger(r){return [["Omsetning","revenue"],["Leieinntekter","rent"],["Ko
 
 /* 4.1: optional walkthrough and decision previews; no paid action during a preview. */
 const GUIDE=[
-{title:"Velkommen til Empire",icon:"home",target:"home",link:"Se oversikten",body:"Du starter med 10 000 kr i spillpenger. Målet er å bygge et lønnsomt konsern, ikke bare å samle kontanter.",tips:[["Kontanter","Penger du kan bruke nå."],["Nettoformue","Kontanter + eiendeler − gjeld."],["Månedsresultat","Forventet inntekt etter kostnader og skatt."]]},
+{title:"Velkommen til Crown of Capital",icon:"home",target:"home",link:"Se oversikten",body:"Du starter med 10 000 kr i spillpenger. Målet er å bygge et lønnsomt konsern, ikke bare å samle kontanter.",tips:[["Kontanter","Penger du kan bruke nå."],["Nettoformue","Kontanter + eiendeler − gjeld."],["Månedsresultat","Forventet inntekt etter kostnader og skatt."]]},
 {title:"Start ditt første selskap",icon:"companies",target:"new",link:"Se etableringsmulighetene",body:"Under Konsern → Etabler kan du sammenligne bransjer. Handel koster 2 500 kr og er et mulig startpunkt. Bruk Analyse før du velger; ingen virksomhet kjøpes automatisk.",tips:[["Investering","Engangsutgift ved etablering."],["Driftsresultat","Omsetning minus alle selskapets løpende kostnader, før konsernskatt."]]},
 {title:"Slik driver du et selskap",icon:"companies",target:"detail",link:"Utforsk selskapsstyring",body:"Åpne Administrer på et selskap. Velg et tiltak direkte i selskapsoversikten. Flere valg finnes under avansert styring.",tips:[["Ansatte","Øker kapasiteten, men gir lønnskostnader. Kapasitet hjelper bare når det er etterspørsel."],["Vedlikehold og utvikling","Holder utstyr og produkter i god stand, mot månedlige utgifter."],["Strategi","Vekst, premium og kostnadskontroll påvirker både inntekter og kostnader."]]},
 {title:"Vekst, land og fusjon",icon:"market",target:"detail",link:"Se vekst og eierskap",body:"Bruk investeringsanalysene før du tar store beslutninger. Se både forskjellen i forventet resultat og hva du må betale.",tips:[["Nytt marked","Flytter hele virksomheten. Høyere etterspørsel kan hjelpe, men det koster og lojaliteten svekkes."],["Fusjon","Slår sammen to heleide, unoterte selskaper i samme bransje og land. Størrelse og konkurranse endres."],["Utvidelse","Øker kapasitet, men også driftskostnader."]]},
@@ -304,7 +346,7 @@ const STRATEGY_INFO={balanced:"Ingen særskilte tillegg eller reduksjoner.",grow
 const DEPT_INFO={sales:"Salg: +3,5 prosentpoeng i etterspørselsfaktoren per nivå.",operations:"Drift: +4,5 prosentpoeng i kapasitetsfaktoren og 1,8 prosentpoeng lavere driftskostnadsfaktor, innenfor samlet kostnadstak.",personnel:"Personal: 0,8 prosentpoeng lavere lønnsfaktor (maks 15 %) og bedre arbeidsmiljø over tid.",innovation:"Innovasjon: bremser produktslitasjen med 0,13 prosentpoeng per måned per nivå."};
 const LEADER_INFO={"Driftsdirektør":"Reduserer ordinære driftskostnader med 4,5 prosentpoeng per leder, innenfor samlet grense.","Finansdirektør":"Reduserer årlig lånerente med 0,675 prosentpoeng (minste rente 2,5 %).","Teknologidirektør":"Styrker produktrelevans med 0,225 prosentpoeng per måned.","Markedsdirektør":"Øker omsetningsfaktoren med 4,5 prosentpoeng.","Konsernsjef":"Øker omsetningsfaktoren med 2,25 prosentpoeng."};
 
-const HQ=[[0,"Gründerkontor",1],[25000,"Forretningskontor",2],[100000,"Konsernkontor",3],[1000000,"Hovedkvarter",4],[100000000,"Finanstårn",5],[1000000000,"Globalt senter",6],[50000000000,"Empire Tower",7]];
+const HQ=[[0,"Gründerkontor",1],[25000,"Forretningskontor",2],[100000,"Konsernkontor",3],[1000000,"Hovedkvarter",4],[100000000,"Finanstårn",5],[1000000000,"Globalt senter",6],[50000000000,"Crown Tower",7]];
 const BRAND=["gold","blue","green","violet","silver","copper"];
 const FLAGS=["🇳🇴","🇸🇪","🇩🇰","🇩🇪","🇺🇸","🇬🇧","🇨🇭","🇯🇵"];
 const SECTOR_ICONS=["companies","market","estate","market","bank","companies","companies","estate","contracts","bank","profile","market","estate","market"];
@@ -444,18 +486,19 @@ return card(heading("Kapitalfordeling")+'<div class="allocation6">'+list.map((a,
 function welcome6(){
 const existing=s.month>0||s.companies.length>0||s.welcomeSeen;
 const skyline=[34,49,27,62,79,43,94,61,34,74,46,29].map((n,i)=>'<i style="--h:'+n+'%;--i:'+i+'"></i>').join("");
-return '<section class="welcome6"><div class="sky-orbit" aria-hidden="true"></div><div class="skyline6" aria-hidden="true">'+skyline+'</div><div class="welcome-inner"><span class="welcome-edition">GOLD EDITION · 6.2</span><div class="crest6">'+icon("rivals")+'</div><div class="welcome-wordmark">EMPIRE</div><h2>Bygg ditt eget imperium.</h2><p>Fra din første bedrift til et globalt konsern.</p><div class="welcome-icons">'+[["companies","Selskaper"],["market","Portefølje"],["estate","Eiendom"]].map(([i,t])=>'<div>'+icon(i)+'<small>'+t+'</small></div>').join("")+'</div></div></section><div class="welcome-panel">'+(existing?'<div class="resume-card">'+icon("bank")+'<div><small>'+esc(s.name)+'</small><b>'+money(wealth())+'</b></div><small>'+esc(date())+'</small></div>':'<div class="resume-card">'+icon("bank")+'<div><small>Din startkapital</small><b>10 000 kr</b></div></div>')+btn(icon("home")+(existing?"Fortsett spillet":"Start spillet"),"enter")+btn(icon("contracts")+" Se spillhåndboken","help","",true)+'<div class="welcome-note">'+icon("bank")+'<span>Gratis · Fiktive spillpenger · Ingen konto nødvendig</span></div></div>';
+return '<section class="welcome6"><div class="sky-orbit" aria-hidden="true"></div><div class="skyline6" aria-hidden="true">'+skyline+'</div><div class="welcome-inner"><span class="welcome-edition">GOLD EDITION · 6.5</span><div class="crest6"><img src="./icon-192.png" alt="" width="82" height="82"></div><div class="welcome-wordmark">CROWN<br>OF CAPITAL</div><h2>Bygg ditt eget imperium.</h2><p>Ta strategiske beslutninger. Bygg et globalt konsern.</p><div class="welcome-icons">'+[["companies","Selskaper"],["market","Portefølje"],["estate","Eiendom"]].map(([i,t])=>'<div>'+icon(i)+'<small>'+t+'</small></div>').join("")+'</div></div></section><div class="welcome-panel">'+(existing?'<div class="resume-card">'+icon("bank")+'<div><small>'+esc(s.name)+'</small><b>'+money(wealth())+'</b></div><small>'+esc(date())+'</small></div>':'<div class="resume-card">'+icon("bank")+'<div><small>Din startkapital</small><b>10 000 kr</b></div></div>')+btn(icon("home")+(existing?"Fortsett spillet":"Start spillet"),"enter")+btn(icon("contracts")+" Se spillhåndboken","help","",true)+'<div class="welcome-note">'+icon("bank")+'<span>Gratis · Fiktive spillpenger · Ingen konto nødvendig</span></div></div>';
 }
 function enter6(){s.welcomeSeen=true;page="home";save();render();if(s.offline.pending)offlineReport63();else if(s.guideActive)guideShow()}
-function feedback6(message){
+function feedback6(message,kind="tap"){
 const el=$("feedback");if(!el)return;
-el.textContent=message;el.style.display="block";clearTimeout(feedbackTimer);
+el.textContent=message;el.style.display="block";if(el.dataset)el.dataset.kind=kind;el.classList?.remove("feedback-pop64");void el.offsetWidth;el.classList?.add("feedback-pop64");clearTimeout(feedbackTimer);
 feedbackTimer=setTimeout(()=>el.style.display="none",1350);
 }
 function flashAction6(b){
 const label=(b.textContent||b.getAttribute?.("aria-label")||b.dataset.a||b.dataset.page||"Valg").trim().replace(/\s+/g," ").slice(0,65);
 feedback6("Valgt: "+label);
 b.classList?.add("pressed6");setTimeout(()=>b.classList?.remove("pressed6"),200);
+if(b.getBoundingClientRect&&document.createElement&&document.body){const r=b.getBoundingClientRect();if(r.width&&r.height){const halo=document.createElement("div");halo.className="tap-halo64";halo.setAttribute("aria-hidden","true");Object.assign(halo.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});document.body.append(halo);setTimeout(()=>halo.remove(),300)}}
 }
 function stockSpark6(t){
 const h=arr(t.history).filter(Number.isFinite).slice(-12);
@@ -471,7 +514,7 @@ const t=s.stocks[stockSelected],change=(t.price/(t.history[t.history.length-2]||
 return btn("Tilbake til børs","stockback","",true)+card(iconTitle("market",esc(t.name),esc(t.sector))+'<div class="row"><div><small>Simulert aksjekurs</small><div class="big gold">'+money(t.price)+'</div></div><span class="stock-change '+(change<0?"negative":"positive")+'">'+(change>0?"+":"")+pct(change)+'</span></div>'+graph(t.history)+grid(stat("Antall aksjer",t.shares),metric("Beholdning",t.price*t.shares))+p("Fiktive aksjer. Kjøp og salg har 0,5 % gebyr. Kurs og kvartalsutbytte kan variere i spillet.")+actions(btn("Kjøp","buy",stockSelected),btn("Selg","sellstock",stockSelected,true,!t.shares)),true)
 }
 const entries=sortedStocks62(s.stocks.map((t,i)=>({...t,i})).filter(t=>portfolioFilter!=="owned"||t.shares>0));
-return portfolio6()+exposure62()+"<h2>Empire-børsen</h2>"+tabs([["all","Alle aksjer"],["owned","Mine aksjer"]],portfolioFilter,"pffilter")+tabs([["name","Navn"],["change","Kursendring"],["value","Eierverdi"]],stockSort62,"stocksort62")+(entries.length?'<div class="stock-list">'+entries.map(t=>{const change=(t.price/(t.history[t.history.length-2]||t.price)-1)*100;return '<button class="stock-row secondary" data-a="stock" data-id="'+t.i+'"><div class="stock-name"><b>'+esc(t.name)+'</b><small>'+esc(t.sector)+(t.shares?" · "+t.shares+" aksjer":"")+'</small></div>'+stockSpark6(t)+'<div class="stock-value"><b>'+money(t.price)+'</b><small class="'+(change<0?"negative":"positive")+'">'+(change>0?"+":"")+pct(change)+'</small></div><span class="stock-arrow">›</span></button>'}).join("")+'</div>':card(p6Empty("Du eier ingen aksjer ennå.")+btn("Vis alle aksjer","pffilter","all",true)));
+return portfolio6()+exposure62()+"<h2>Crown-børsen</h2>"+tabs([["all","Alle aksjer"],["owned","Mine aksjer"]],portfolioFilter,"pffilter")+tabs([["name","Navn"],["change","Kursendring"],["value","Eierverdi"]],stockSort62,"stocksort62")+(entries.length?'<div class="stock-list">'+entries.map(t=>{const change=(t.price/(t.history[t.history.length-2]||t.price)-1)*100;return '<button class="stock-row secondary" data-a="stock" data-id="'+t.i+'"><div class="stock-name"><b>'+esc(t.name)+'</b><small>'+esc(t.sector)+(t.shares?" · "+t.shares+" aksjer":"")+'</small></div>'+stockSpark6(t)+'<div class="stock-value"><b>'+money(t.price)+'</b><small class="'+(change<0?"negative":"positive")+'">'+(change>0?"+":"")+pct(change)+'</small></div><span class="stock-arrow">›</span></button>'}).join("")+'</div>':card(p6Empty("Du eier ingen aksjer ennå.")+btn("Vis alle aksjer","pffilter","all",true)));
 }
 function estate(){return card("<h2>Eiendomsportefølje</h2>"+metric("Markedsverdi",propertyAssets()))+s.properties.map((p,i)=>{const f=PROPERTY[p.type];return card(heading(f[0])+row("Markedsverdi",money(p.value))+row("Leieoverskudd",money(f[2]*p.occupancy*p.condition/100-f[3]-(p.maintenance?p.value*.0015:0)))+bar("Belegg",p.occupancy*100)+bar("Tilstand",p.condition)+actions(btn("Moderniser","renovate",i),btn(p.maintenance?"Stopp vedlikehold":"Vedlikehold","propertymaintenance",i,true),btn("Selg","sellestate",i,true)))}).join("")+"<h2>Til salgs</h2>"+PROPERTY.map((p,i)=>card(heading(p[0])+row("Pris",money(p[1]))+row("Maksimal leie",money(p[2]))+btn("Kjøp","estatebuy",i,false,s.cash<p[1]))).join("")}
 function leaders(){return card(heading("Konsernledelse")+p("Deleger vedlikehold og produktutvikling. Kostnadene trekkes fra månedsresultatet.")+btn(s.delegation?"Stopp delegering":"Deleger hele konsernet","globaldelegate"))+LEADERS.map((e,i)=>card(eyebrow(s.leaders.includes(i)?"ANSATT":e[1])+heading(e[0])+row("Rekruttering",money(e[2]))+row("Månedslønn",money(e[3]))+btn(s.leaders.includes(i)?"Avslutt arbeidsforhold":"Rekrutter",s.leaders.includes(i)?"dismiss":"executive",i,true))).join("")}
@@ -484,9 +527,9 @@ return card(heading("Verdenskart")+'<div class="world-map"><svg viewBox="0 0 360
 ids.map(i=>{const cs=s.companies.filter(c=>c.country===i);return card(iconTitle("estate",FLAGS[i]+" "+LAND[i][0],(i===s.hqCountry?"Hovedkontor · ":"")+cs.length+" selskaper")+grid(metric("Eierverdi",sum(cs,c=>c.valuation*c.ownership)),stat("Etterspørselsfaktor",LAND[i][1].toFixed(2)+" ×"))+btn("Se marked","mapcountry",i,true))}).join("")}
 function market(){return tabs([["stocks","Børs"],["estate","Eiendom"],["rivals","Rangering"],["economy","Økonomi"],["world","Kart"]],marketTab,"mtab")+({stocks,estate,rivals,economy,world})[marketTab]()}
 function bank(){const r=accounts();return card(eyebrow("KONSERNBANK")+'<div class="big gold">'+money(s.cash)+'</div>'+grid(metric("Gjeld",s.debt),metric("Tilgjengelig lån",credit()),stat("Kredittrating",rating()),stat("Årlig rente",pct(interest()*100)))+actions(btn("Ta opp lån","loan","",false,credit()===0),btn("Betal ned","repay","",true,s.debt===0))+(s.bankrupt?btn("Restrukturer","recover"):""),true)+scenario62()+card(heading("Månedsregnskap")+row("Inntekter",money(r.income))+row("Utgifter",money(r.expenses))+row("Skatt",money(r.tax))+row("Overskudd",money(r.net))+'<details><summary>Fullstendig regnskap</summary>'+ledger(r)+'</details>')+card(heading("Nettoformue")+row("Kontanter",money(s.cash))+row("Selskaper",money(companyAssets()))+row("Aksjer",money(stockAssets()))+row("Eiendom",money(propertyAssets()))+row("Gjeld",money(s.debt))+row("Nettoformue",money(wealth())))+card(heading("Historikk")+btn("Kvartalsrapporter","quarters","",true)+'<details><summary>Transaksjoner</summary>'+s.transactions.slice(0,25).map(t=>row(esc(t.label),money(t.amount))).join("")+'</details><details><summary>Månedsresultater</summary>'+s.reports.slice(0,12).map(r=>row(esc(r.date),money(r.net))).join("")+'</details>')}
-function profile(){return card(eyebrow(esc(title()))+"<h2>"+esc(s.name)+"</h2>"+row("Formuesrekord",money(s.record))+row("Spilte år",(s.month/12).toFixed(1))+row("Beste månedsresultat",money(s.bestProfit))+bar("Omdømme",s.reputation)+actions(btn("Endre navn","rename","",true),btn("Startside","welcome","",true)),true)+careerCard()+hqCard()+card(heading("Hjelp og omvisning")+p("Lær spillreglene, eller ta omvisningen på nytt uten å endre progresjonen.")+actions(btn("Spillhåndbok","help"),btn("Start omvisning","guidestart","",true)))+card(heading("Spillinnstillinger")+row("Vanskelighetsgrad",DIFFICULTY[s.difficulty].name)+actions(...Object.keys(DIFFICULTY).map(k=>btn(DIFFICULTY[k].name,"difficulty",k,k!==s.difficulty,s.month>0)))+(s.month>0?"<small>Vanskelighetsgraden låses etter første måned.</small>":"")+row("Visning",s.advanced?"Avansert":"Enkel")+btn(s.advanced?"Enkel visning":"Avansert visning","advanced","",true))+soundCard63()+statsCard(true)+card(heading("Lagring")+p("Spillet lagres automatisk på enheten. Ta en sikkerhetskopi før du bytter nettleser eller enhet.")+actions(btn("Eksporter","export"),btn("Importer","import","",true),btn("Nytt spill","reset","",true))+(read("empire-v60-before-cloud")?btn("Gjenopprett lokal kopi før skybytte","restorelocal","",true):""))+card(heading("Installer på mobilen")+p("Åpne spillet i Safari på iPhone, velg Del og deretter Legg til på Hjem-skjerm. På Android bruker du installasjonsvalget i nettleseren.")+p("Fiktivt økonomispill. Ingen ekte penger eller konto. Frivillig, samlet bruksstatistikk kan slås av i Profil.")+"<small>Empire "+VERSION+" · Gold Edition</small>")}
+function profile(){return card(eyebrow(esc(title()))+"<h2>"+esc(s.name)+"</h2>"+row("Formuesrekord",money(s.record))+row("Spilte år",(s.month/12).toFixed(1))+row("Beste månedsresultat",money(s.bestProfit))+bar("Omdømme",s.reputation)+actions(btn("Endre navn","rename","",true),btn("Startside","welcome","",true)),true)+careerCard()+hqCard()+card(heading("Hjelp og omvisning")+p("Lær spillreglene, eller ta omvisningen på nytt uten å endre progresjonen.")+actions(btn("Spillhåndbok","help"),btn("Start omvisning","guidestart","",true)))+card(heading("Spillinnstillinger")+row("Vanskelighetsgrad",DIFFICULTY[s.difficulty].name)+actions(...Object.keys(DIFFICULTY).map(k=>btn(DIFFICULTY[k].name,"difficulty",k,k!==s.difficulty,s.month>0)))+(s.month>0?"<small>Vanskelighetsgraden låses etter første måned.</small>":"")+row("Visning",s.advanced?"Avansert":"Enkel")+btn(s.advanced?"Enkel visning":"Avansert visning","advanced","",true))+soundCard63()+statsCard(true)+card(heading("Lagring")+p("Spillet lagres automatisk på enheten. Ta en sikkerhetskopi før du bytter nettleser eller enhet.")+actions(btn("Eksporter","export"),btn("Importer","import","",true),btn("Nytt spill","reset","",true))+(read("empire-v60-before-cloud")?btn("Gjenopprett lokal kopi før skybytte","restorelocal","",true):""))+card(heading("Installer på mobilen")+p("Åpne spillet i Safari på iPhone, velg Del og deretter Legg til på Hjem-skjerm. På Android bruker du installasjonsvalget i nettleseren.")+p("Fiktivt økonomispill. Ingen ekte penger eller konto. Frivillig, samlet bruksstatistikk kan slås av i Profil.")+"<small>Crown of Capital "+VERSION+" · Gold Edition</small>")}
 function render(keep=false){document.getElementById("empire").classList?.toggle("is-welcome",page==="welcome");const y=window.scrollY,opened=keep?Array.from($("screen").querySelectorAll("details")).map(d=>d.open):[];$("top").innerHTML='<small>'+esc(date())+'</small><br><b class="gold">'+money(s.cash)+'</b>';$("screen").innerHTML=page==="welcome"?welcome6()+statsCard():(s.guideActive?guideBanner():"")+((page==="home")?statsCard():"")+({home,companies,market,bank,profile})[page]();statsPage();$("nav").style.display=page==="welcome"?"none":"flex";$("top").style.visibility=page==="welcome"?"hidden":"visible";$("nav").innerHTML=[["home","Oversikt"],["companies","Konsern"],["market","Marked"],["bank","Bank"],["profile","Profil"]].map(([p,t])=>'<button data-page="'+p+'" class="'+(page===p?"active":"")+'">'+icon(p)+t+'</button>').join("");if(keep)$("screen").querySelectorAll("details").forEach((d,i)=>{if(opened[i]!==undefined)d.open=opened[i]});highlightGuide();window.scrollTo(0,keep?y:0)}
-function changed(){const unlocked=progress();const saved=save();render(true);if(saved)feedback6("✓ Endring lagret");if(unlocked.length)notice("Nytt samlermerke: "+unlocked[0]+(unlocked.length>1?" + "+(unlocked.length-1)+" til":""))}
+function changed(){const unlocked=progress();const saved=save();render(true);if(saved){feedback6("✓ Endring lagret","success");soundEffect63("success")}if(unlocked.length)notice("Nytt samlermerke: "+unlocked[0]+(unlocked.length>1?" + "+(unlocked.length-1)+" til":""))}
 function add(name,sector,capital,ownership=1,level=1){const c=newCompany(name,sector,s.nextId++,capital,ownership,level);s.companies.push(c);statsPlay("company");return c}
 function remove(id){s.companies=s.companies.filter(c=>c.id!==id);s.companies.forEach(c=>{if(c.parent===id)c.parent=null});if(s.opportunity?.company===id)s.opportunity=null;if(selected===id)selected=null}
 function validParent(c,p){const seen=new Set([c.id]);while(p){if(seen.has(p.id))return false;seen.add(p.id);p=s.companies.find(x=>x.id===p.parent)}return true}
@@ -501,6 +544,8 @@ case "filter62":companyFilter62=["all","review","paused"].includes(raw)?raw:"all
 case "stocksort62":if(["name","change","value"].includes(raw))stockSort62=raw;render(true);return;
 case "statsyes":statsSet("yes");return;
 case "statsno":statsSet("no");return;
+case "uniqueYes64":uniqueSet64("yes");return;
+case "uniqueNo64":uniqueSet64("no");return;
 case "enter":enter6();return;
 case "restorelocal":modal("Gjenopprett lokal kopi",p("Bytt til den lokale kopien som ble lagret før du hentet skylagringen."),()=>{const x=read("empire-v60-before-cloud");if(x){s=normalize(x);s.offline.lastSeen=Date.now();s.offline.pending=false;s.welcomeSeen=true;page="home";selected=null;stockSelected=null;changed();notice("Lokal kopi gjenopprettet.")}});return;
 case "welcome":close();page="welcome";render();return;
@@ -508,7 +553,7 @@ case "pfrange":if(["6","12","36","all"].includes(raw))portfolioRange=raw;render(
 case "pffilter":if(["all","owned"].includes(raw))portfolioFilter=raw;render(true);return;
 case "next":advance();return;
 case "sound":s.sound=!s.sound;if(s.sound){soundStart63();soundEffect63("toggle")}else soundStop63();save();render(true);return;
-case "soundtest63":soundEffect63("confirm");notice("Tester musikk og knappelyd.");return;
+case "soundtest63":soundEffect63("success");notice("Tester musikk og knappelyd.");return;
 case "offline63":if(s.offline.enabled){s.offline.enabled=false;changed();return}modal("Delegert drift mellom økter",p("Aktive delegerte selskaper kan tjene eller tape fiktive penger mens spillet er lukket. Maks 48 timer, tilsvarende høyst en halv spillmåned. Driftskostnader og skatt trekkes fra, og kontantreserven beskyttes."),()=>{s.offline.enabled=true;offlineTouch63();changed()});return;
 case "offlineReport63":offlineReport63();return;
 case "rank63":rankLeague63=s.difficulty;rankOffset63=0;rankModal63();return;
@@ -595,7 +640,7 @@ case "career":modal("Din karriere",CAREER.map(([v,n])=>row(n,s.record>=v?"Oppnå
 case "quarters":modal("Kvartalsrapporter",s.quarterReports.length?s.quarterReports.map(q=>card(heading(esc(q.date))+row("Inntekter",money(q.income))+row("Nettoresultat",money(q.net))+row("Nettoformue",money(q.wealth))+row("Rangering",q.rank+". plass"))).join(""):p("Første rapport kommer etter tre spillmåneder."));return;
 case "rename":ask("Konsernnavn","Navn",s.name,v=>{if(v.trim())s.name=v.trim().slice(0,60);changed()},"text");return;
 case "export":modal("Sikkerhetskopi",p("Last ned sikkerhetskopien eller kopier teksten. Den kan importeres på en annen enhet.")+'<textarea id="emp-backup" rows="9" readonly>'+esc(JSON.stringify(s))+'</textarea>'+actions(btn("Last ned","download"),btn("Kopier","copy","",true)));return;
-case "download":{const link=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:"application/json"}));link.href=url;link.download="Empire-sikkerhetskopi.json";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
+case "download":{const link=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:"application/json"}));link.href=url;link.download="Crown-of-Capital-sikkerhetskopi.json";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
 case "copy":{const field=$("backup");if(navigator.clipboard?.writeText){navigator.clipboard.writeText(field.value).then(()=>notice("Sikkerhetskopien er kopiert.")).catch(()=>{field.select();notice("Merk teksten og velg Kopier.")})}else{field.select();notice("Merk teksten og velg Kopier.")}return}
 case "import":modal("Importer spill",p("Lim inn sikkerhetskopien eller velg en JSON-fil.")+'<textarea id="emp-entry" rows="9"></textarea><input id="emp-file" type="file" accept=".json,application/json">',v=>{try{const x=JSON.parse(v);if(!Array.isArray(x.companies)||!Number.isFinite(x.cash))throw Error();s=normalize(x);s.offline.lastSeen=Date.now();s.offline.pending=false;page="home";selected=null;stockSelected=null;changed();notice("Spillet er importert.")}catch(e){notice("Ugyldig sikkerhetskopi.")}});$("file").addEventListener("change",async e=>{const file=e.target.files[0];if(file){try{$("entry").value=await file.text()}catch(err){notice("Kunne ikke lese filen.")}}});return;
 case "reset":modal("Nytt spill",p("Vil du starte på nytt med 10 000 kr? Eksporter først dersom du vil beholde progresjonen."),()=>{s=fresh();s.welcomeSeen=true;page="home";tab="owned";selected=null;stockSelected=null;changed();window.scrollTo(0,0);guideShow()});return;
@@ -631,17 +676,19 @@ function offlineReport63(){const reports=s.offline.reports;if(!reports.length){m
  s.offline.pending=false;save();
  modal("Drift siden sist",reports.map((r,i)=>card(eyebrow(i===0?"SISTE RAPPORT":new Date(r.at).toLocaleDateString("nb-NO"))+heading((r.net>=0?"+":"")+money(r.net))+row("Fravær",r.elapsed.toFixed(1)+" timer")+row("Beregnet drift",r.hours.toFixed(1)+" t × "+Math.round(r.fraction*100)+" %")+row("Omsetning",money(r.revenue))+row("Driftskostnader",money(r.cost))+row("Felleskostnader",money(r.overhead))+row("Skatt",money(r.tax))+p(r.fraction<1?"Driften ble begrenset for å bevare kontantreserven.":"Vedlikehold og produktfornyelse er inkludert.")+'<details><summary>Selskapenes resultat før felleskostnader og skatt</summary>'+r.companies.map(c=>row(esc(c.name),money(c.net))).join("")+'</details>',i===0)).join("")+p("Ingen måneder, aksjer, avtaler eller markedspriser ble endret."));
 }
-let audio63=null,bank63=null,bankLoading63=false,music63=null;
-function soundStop63(){if(music63){try{music63.pause()}catch(_){}}}
+let audio63=null,bank63=null,bankLoading63=false,music63=null,activeFx64=null;
+function stopFx64(){if(activeFx64){try{activeFx64.stop()}catch(_){}activeFx64=null}}
+function soundStop63(){stopFx64();if(music63){try{music63.pause()}catch(_){}}}
 function soundStart63(){if(!s.sound||document.hidden)return;try{
- const AC=window.AudioContext||window.webkitAudioContext;if(AC&&!audio63)audio63=new AC();if(audio63?.state==="suspended")audio63.resume().catch(()=>{});
+ const AC=window.AudioContext||window.webkitAudioContext;if(AC&&!audio63)audio63=new AC();if(audio63?.state==="suspended"||audio63?.state==="interrupted")audio63.resume().catch(()=>{});
  if(audio63&&!bank63&&!bankLoading63){bankLoading63=true;fetch("./effects.mp3").then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>audio63.decodeAudioData(b)).then(b=>bank63=b).catch(()=>{}).finally(()=>bankLoading63=false)}
- if(typeof Audio!=="undefined"){if(!music63){music63=new Audio("./soundtrack.mp3");music63.loop=true;music63.preload="auto"}music63.volume=s.musicLevel;if(s.musicLevel>0&&music63.paused)music63.play().catch(()=>{if(s.sound&&!document.hidden)notice("Trykk på en knapp for å aktivere musikk.")});else if(s.musicLevel===0)soundStop63()}
+ if(typeof Audio!=="undefined"){if(!music63){music63=new Audio("./soundtrack.mp3");music63.loop=true;music63.preload="auto"}music63.volume=s.musicLevel;if(s.musicLevel>0&&music63.paused)music63.play().catch(()=>{});else if(s.musicLevel===0)music63.pause()}
  }catch(_){}}
-function soundEffect63(kind="click"){if(!s.sound)return;try{soundStart63();if(!s.effectsLevel||!audio63)return;
- const gain=audio63.createGain();gain.gain.value=s.effectsLevel*.6;gain.connect(audio63.destination);
- if(bank63){const slice={click:[0,.9],nav:[1.2,1],confirm:[2.4,1],next:[3.6,1],error:[4.8,1],toggle:[6,1]}[kind]||[0,.9];const src=audio63.createBufferSource();src.buffer=bank63;src.connect(gain);src.start(0,slice[0],slice[1]);src.onended=()=>{src.disconnect();gain.disconnect()}}
- else{const osc=audio63.createOscillator();osc.type="sine";osc.frequency.value=kind==="next"?660:kind==="confirm"?800:kind==="nav"?420:540;gain.gain.setValueAtTime(s.effectsLevel*.13,audio63.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio63.currentTime+.07);osc.connect(gain);osc.start();osc.stop(audio63.currentTime+.08);osc.onended=()=>gain.disconnect()}
+function soundEffect63(kind="click"){if(!s.sound||document.hidden)return;try{soundStart63();if(!s.effectsLevel||!audio63)return;
+ const gain=audio63.createGain();gain.gain.value=s.effectsLevel*.68;gain.connect(audio63.destination);let src;stopFx64();
+ if(bank63){const slice={click:[0,.19],nav:[.75,.20],success:[1.5,.50],next:[2.25,.58],toggle:[3,.23],error:[3.75,.22]}[kind]||[0,.19];src=audio63.createBufferSource();src.buffer=bank63;src.connect(gain);src.start(0,slice[0],slice[1]);}
+ else{src=audio63.createOscillator();src.type=kind==="error"?"triangle":"sine";const tones={click:570,nav:430,success:880,next:720,toggle:640,error:180},f=tones[kind]||570,t=audio63.currentTime;src.frequency.setValueAtTime(f,t);src.frequency.exponentialRampToValueAtTime(f*(kind==="error"?.65:kind==="success"?1.25:.74),t+.075);gain.gain.setValueAtTime(s.effectsLevel*.14,t);gain.gain.exponentialRampToValueAtTime(.001,t+.09);src.connect(gain);src.start();src.stop(t+.10)}
+ activeFx64=src;src.onended=()=>{try{src.disconnect();gain.disconnect()}catch(_){}if(activeFx64===src)activeFx64=null}
  }catch(_){}}
 function soundCard63(){return card(heading("Lydstudio")+row("Lyd",s.sound?"På":"Av")+btn(s.sound?"Slå av lyd":"Slå på lyd","sound","",true)+'<label class="sound-slider">Bakgrunnsmusikk <input id="emp-music-level" type="range" min="0" max="100" value="'+Math.round(s.musicLevel*100)+'"></label><label class="sound-slider">Knappelyder <input id="emp-effect-level" type="range" min="0" max="100" value="'+Math.round(s.effectsLevel*100)+'"></label>'+btn("Test lyd","soundtest63","",true,!s.sound)+p("Lyd er frivillig og stopper når spillet ikke er synlig."))}
 const RANKKEY63="empire-rank63-device";
@@ -660,10 +707,12 @@ async function rankWithdraw63(){if(rankBusy63)return;const x=rankIdentity63();if
 function boot(){
 const root62=document.getElementById("empire");root62.addEventListener("input",e=>{if(e.target.id!=="emp-company-query")return;companyQuery62=e.target.value;updateCompanyList62()});root62.addEventListener("change",e=>{if(e.target.id==="emp-company-sort"){companySort62=e.target.value;updateCompanyList62()}if(e.target.id==="emp-music-level"){s.musicLevel=clamp(num(e.target.value)/100,0,1);soundStart63();save()}if(e.target.id==="emp-effect-level"){s.effectsLevel=clamp(num(e.target.value)/100,0,1);soundEffect63("click");save()}});
 document.addEventListener?.("visibilitychange",()=>{statsLastClick=null;if(document.hidden){offlineTouch63();save();soundStop63()}else{const done=settleOffline63();if(done){progress();save()}render(true);if(done||s.offline.pending)offlineReport63()}});
+window.addEventListener?.("online",()=>{uniqueForget64();uniquePing64(statsPlaying)});
+window.addEventListener?.("storage",e=>{if(e.key===STATS_PREF){statsChoice=read(STATS_PREF);render(true)}else if(e.key===UNIQUE_PREF64){render(true)}});
 window.addEventListener?.("pagehide",()=>{if(!document.hidden)offlineTouch63();save();soundStop63()});
 if(typeof setInterval==="function")setInterval(()=>{if(!document.hidden&&s.offline?.enabled)save()},60000);
 
-document.getElementById("empire").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;statsTouch();flashAction6(b);if(b.dataset.a!=="sound"&&b.dataset.a!=="soundtest63")soundEffect63(b.dataset.page?"nav":b.dataset.a==="next"?"next":b.dataset.a==="confirm"?"confirm":"click");try{if(b.dataset.page){close();page=b.dataset.page;selected=null;stockSelected=null;render()}else if(b.dataset.a){action(b.dataset.a,b.dataset.id)}}catch(err){console.error(err);notice("Spillfeil: "+err.message)}});
+document.getElementById("empire").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;statsTouch();flashAction6(b);if(b.dataset.a!=="sound"&&b.dataset.a!=="soundtest63")soundEffect63(b.dataset.page?"nav":b.dataset.a==="close"?"nav":"click");try{if(b.dataset.page){close();page=b.dataset.page;selected=null;stockSelected=null;render()}else if(b.dataset.a){action(b.dataset.a,b.dataset.id)}}catch(err){console.error(err);notice("Spillfeil: "+err.message)}});
 const versionLabel=document.querySelector?.("#empire header small");if(versionLabel)versionLabel.textContent="GOLD EDITION · "+VERSION;
 settleOffline63();progress();recordPortfolio();render();save();if(s.offline.pending&&page!=="welcome")offlineReport63();
 if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Frakoblet modus kunne ikke aktiveres.",err));

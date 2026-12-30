@@ -46,3 +46,26 @@ html{color-scheme:dark}body{margin:0;background:#0b0c0f}
 #empire button:focus-visible{outline:2px solid #f0d28c;outline-offset:3px}
 @media(max-width:380px){#empire main{padding-left:12px;padding-right:12px}#empire .card{padding:14px}#empire .metric b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#empire button{transition:none}#empire button:active{transform:none}}
+
+/* 4.1 — walkthrough and decision analysis */
+#empire .guide-banner{border:1px solid #d8b47745;background:linear-gradient(135deg,#30291d,#1a1b1e);border-radius:17px;padding:13px 15px;margin:0 0 14px}
+#empire .guide-banner .row{font-size:12px}
+#empire .guide-banner .row button{font-size:11px;padding:7px 10px;min-height:36px}
+#empire .guide-banner h3{margin:8px 0 10px}
+#empire .guide-banner>button{width:100%}
+#empire .guide-meter{display:flex;gap:5px;margin:13px 0 16px}
+#empire .guide-meter i{height:4px;flex:1;background:#ffffff1b;border-radius:5px}
+#empire .guide-meter i.filled{background:#e5c47a}
+#empire .guide-hero{display:flex;align-items:center;gap:12px;color:var(--gold);margin:8px 0}
+#empire .guide-hero svg{width:34px;height:34px;padding:4px;border:1px solid #e5c47a44;border-radius:10px}
+#empire .guide-hero small{letter-spacing:1.7px;color:var(--gold)}
+#empire .guide-tips{border:1px solid #ffffff12;border-radius:14px;padding:0 13px;margin:14px 0;background:#0b0c0f55}
+#empire .guide-tips>div{padding:12px 0;border-bottom:1px solid #ffffff10}
+#empire .guide-tips>div:last-child{border:0}
+#empire .guide-tips strong{font-size:13px;color:#e5c47a}
+#empire .guide-tips p{font-size:13px;margin:4px 0 0;color:#dcdbd7}
+#empire .decision-preview{padding:14px;background:#101114;border:1px solid #d8b47733;border-radius:15px;margin:15px 0}
+#empire .decision-preview small{display:block;font-size:11px}
+#empire .decision-preview .line b{font-variant-numeric:tabular-nums}
+#empire .decision-preview .grid{margin-top:6px}
+#empire button.guide-highlight{outline:2px solid #e5c47a;outline-offset:3px;box-shadow:0 0 18px #e5c47a35}

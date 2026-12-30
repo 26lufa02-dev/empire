@@ -18,7 +18,7 @@
 <body>
 <main>
 <header class="top">
-  <div class="brand"><img src="./icon-192.png" width="52" height="52" alt=""><div><span class="wordmark">EMPIRE</span><span class="sub">ANALYTICS</span></div></div>
+  <div class="brand"><img src="./icon-192.png" width="52" height="52" alt=""><div><span class="wordmark">EMPIRE</span><span class="sub">ANALYTICS · 1.1</span></div></div>
   <button type="button" class="quiet" id="logout" hidden>Logg ut</button>
 </header>
 <section id="login" class="panel login">
@@ -28,6 +28,7 @@
   <form id="login-form">
     <label for="email">E-post</label><input type="email" id="email" required autocomplete="username" autocapitalize="none" spellcheck="false">
     <label for="password">Passord</label><input type="password" id="password" required autocomplete="current-password">
+    <label class="remember" for="remember"><input type="checkbox" id="remember"><span><b>Husk meg i opptil 7 dager</b><small>Kun på din egen enhet. Ikke passordet; en innloggingsøkt lagres lokalt.</small></span></label>
     <button class="gold" id="login-button" type="submit">Logg inn</button>
     <p id="login-status" class="status" role="status" aria-live="polite"></p>
   </form>
@@ -36,6 +37,7 @@
 <section id="dashboard" hidden>
   <div class="intro"><div><div class="eyebrow">OVERSIKT</div><h1>Spillaktivitet</h1></div><button id="refresh" class="quiet" type="button" aria-label="Oppdater statistikken">↻ Oppdater</button></div>
   <div class="controls"><div class="periods" role="group" aria-label="Tidsperiode"><button data-days="7" aria-pressed="false">7 dager</button><button data-days="30" aria-pressed="true">30 dager</button><button data-days="90" aria-pressed="false">90 dager</button></div><span id="updated" class="fine" role="status">Henter tall…</span></div>
+  <p class="fine" id="session-note"></p>
   <p id="data-status" class="status" role="status" aria-live="polite"></p>
   <div class="metrics">
     <article class="panel metric"><span class="metric-icon">↗</span><span>Besøk</span><strong id="visit">–</strong><small>Registrerte økter</small></article>

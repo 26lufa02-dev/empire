@@ -7,7 +7,24 @@ const activity=[["company","Selskapsaktivitet"],["stock","Aksjeaktivitet"],["est
 const fmt=new Intl.NumberFormat("nb-NO");
 const fmtDate=new Intl.DateTimeFormat("nb-NO",{day:"numeric",month:"short",timeZone:"UTC"});
 const dayFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Oslo",year:"numeric",month:"2-digit",day:"2-digit"});
-let session=null, generation=0, busy=false, days=30, chartData=null;
+let session=null, generation=0, busy=false, days=30, chartData=null, rememberUntil=0;
+const REMEMBER_KEY="empire-analytics-remember-v1", REMEMBER_MAX=7*86400000;
+function readRemember(){
+ try{const x=JSON.parse(localStorage.getItem(REMEMBER_KEY)||"null");if(x&&typeof x.refresh==="string"&&Number.isFinite(x.until)&&x.until>Date.now()&&x.until<=Date.now()+REMEMBER_MAX)return x;
+ if(x)localStorage.removeItem(REMEMBER_KEY);
+ }catch(_){}return null;
+}
+function forgetRemember(){try{localStorage.removeItem(REMEMBER_KEY)}catch(_){}rememberUntil=0}
+function writeRemember(){
+ if(!session||!rememberUntil||rememberUntil<=Date.now())return false;
+ try{localStorage.setItem(REMEMBER_KEY,JSON.stringify({refresh:session.refresh,until:rememberUntil}));return true}catch(_){return false}
+}
+function showDashboard(){
+ $("login").hidden=true;$("dashboard").hidden=false;$("logout").hidden=false;
+ $("session-note").textContent=rememberUntil?"Innlogging huskes på denne enheten til "+new Date(rememberUntil).toLocaleDateString("nb-NO")+".":"Innlogging huskes bare mens denne siden er åpen.";
+}
+function authLock(fn){return navigator.locks?.request?navigator.locks.request("empire-analytics-refresh",fn):fn()}
+
 function today(){const a=Object.fromEntries(dayFormatter.formatToParts(new Date()).map(x=>[x.type,x.value]));return a.year+"-"+a.month+"-"+a.day}
 function dates(n){const t=new Date(today()+"T00:00:00Z");return Array.from({length:n},(_,i)=>new Date(t.getTime()-(n-1-i)*86400000).toISOString().slice(0,10))}
 function shortDate(d){return fmtDate.format(new Date(d+"T00:00:00Z"))}
@@ -22,12 +39,24 @@ async function api(path,{method="GET",body,token}={}){
 function makeSession(x){if(!x||typeof x.access_token!=="string"||typeof x.refresh_token!=="string")throw Error("Invalid session");return {token:x.access_token,refresh:x.refresh_token,expires:Date.now()+Number(x.expires_in||3600)*1000}}
 async function freshSession(epoch){
  if(!session||epoch!==generation)throw Error("Session closed");
+ if(rememberUntil&&Date.now()>=rememberUntil)throw Object.assign(Error("Remembered session expired"),{status:401});
  if(Date.now()+60000<session.expires)return session.token;
- const n=makeSession(await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:session.refresh}}));
- if(epoch!==generation)throw Error("Session closed");session=n;return n.token;
+ return authLock(async()=>{
+  if(!session||epoch!==generation)throw Error("Session closed");
+  if(Date.now()+60000<session.expires)return session.token;
+  let refresh=session.refresh;
+  if(rememberUntil){const stored=readRemember();if(!stored||stored.until!==rememberUntil)throw Object.assign(Error("Session closed"),{status:401});refresh=stored.refresh}
+  const n=makeSession(await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:refresh}}));
+  if(epoch!==generation)throw Error("Session closed");
+  session=n;
+  if(rememberUntil&&readRemember()?.until!==rememberUntil)throw Object.assign(Error("Session closed"),{status:401});
+  if(rememberUntil&&!writeRemember()){forgetRemember();showDashboard()}
+  return n.token;
+ });
 }
 async function authorized(token){const r=await api("/rest/v1/empire_analytics_admins?select=user_id&limit=1",{token});return Array.isArray(r)&&r.length===1}
-function hideDashboard(message=""){
+function hideDashboard(message="",clear=true){
+ if(clear){const stored=readRemember();if(!rememberUntil||!stored||stored.until===rememberUntil)forgetRemember();else rememberUntil=0}else rememberUntil=0;
  generation++;session=null;busy=false;chartData=null;
  $("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("password").value="";
  $("login-status").textContent=message;$("data-status").textContent="";$("updated").textContent="Henter tall…";
@@ -37,16 +66,39 @@ function hideDashboard(message=""){
 }
 $("login-form").addEventListener("submit",async e=>{
  e.preventDefault();const epoch=++generation,$btn=$("login-button");$btn.disabled=true;$btn.textContent="Logger inn…";$("login-status").textContent="";
- try{const password=$("password").value,email=$("email").value.trim();$("password").value="";
+ try{const password=$("password").value,email=$("email").value.trim(),remember=$("remember").checked;forgetRemember();$("password").value="";
  const next=makeSession(await api("/auth/v1/token?grant_type=password",{method:"POST",body:{email,password}}));
  if(epoch!==generation)return;
  if(!await authorized(next.token)){api("/auth/v1/logout?scope=local",{method:"POST",token:next.token}).catch(()=>{});throw Object.assign(Error("Access denied"),{status:403})}
- if(epoch!==generation)return;session=next;$("login").hidden=true;$("dashboard").hidden=false;$("logout").hidden=false;
+ if(epoch!==generation)return;session=next;
+ if(remember){rememberUntil=Date.now()+REMEMBER_MAX;if(!writeRemember())forgetRemember()}
+ showDashboard();
  await loadStats();
  }catch(err){if(epoch===generation)hideDashboard(err.status===403?"Kontoen er ikke godkjent som administrator.":err.status===400||err.status===401?"Feil e-post eller passord.":err.status===429?"For mange forsøk. Prøv igjen senere.":"Kunne ikke logge inn. Sjekk nettforbindelsen og prøv igjen.")}
  finally{$btn.disabled=false;$btn.textContent="Logg inn"}
 });
-$("logout").addEventListener("click",()=>{const token=session?.token;hideDashboard("Du er logget ut.");if(token)api("/auth/v1/logout?scope=local",{method:"POST",token}).catch(()=>{})});
+$("logout").addEventListener("click",()=>{const token=session?.token;hideDashboard("Du er logget ut.");$("remember").checked=false;if(token)api("/auth/v1/logout?scope=local",{method:"POST",token}).catch(()=>{})});
+async function restoreRemember(){
+ if(!readRemember())return;
+ const epoch=++generation,btn=$("login-button");btn.disabled=true;btn.textContent="Gjenoppretter økt…";$("login-status").textContent="Kontrollerer lagret innlogging.";
+ try{await authLock(async()=>{
+   const record=readRemember();if(!record||epoch!==generation)return;
+   const next=makeSession(await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:record.refresh}}));
+   if(epoch!==generation||readRemember()?.until!==record.until)return;
+   session=next;rememberUntil=record.until;
+   if(!writeRemember())forgetRemember();
+   if(!await authorized(next.token))throw Object.assign(Error("Access denied"),{status:403});
+   if(epoch!==generation)return;
+   $("remember").checked=!!rememberUntil;showDashboard();
+ });if(epoch===generation&&session)await loadStats();
+ }catch(err){if(epoch===generation){const invalid=[400,401,403].includes(err.status);hideDashboard(invalid?"Lagret økt er utløpt. Logg inn igjen.":"Kunne ikke gjenopprette innlogging. Prøv å laste siden på nytt eller logg inn.",invalid)}}
+ finally{btn.disabled=false;btn.textContent="Logg inn"}
+}
+window.addEventListener("storage",e=>{
+ if(e.key!==REMEMBER_KEY||!rememberUntil)return;
+ const stored=readRemember();
+ if(!stored||stored.until!==rememberUntil)hideDashboard("Innloggingen ble avsluttet i en annen fane.",false);
+});
 function aggregate(rows,range){
  const map=new Map(range.map(d=>[d,Object.fromEntries(counts.map(k=>[k,0]))]));const totals=Object.fromEntries(counts.map(k=>[k,0]));
  if(!Array.isArray(rows))throw Error("Invalid response");
@@ -91,4 +143,5 @@ function drawChart(){
 $("refresh").addEventListener("click",loadStats);
 document.querySelectorAll("[data-days]").forEach(b=>b.addEventListener("click",()=>{days=Number(b.dataset.days);document.querySelectorAll("[data-days]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if(!busy){$("updated").textContent="Henter tall…";loadStats()}}));
 window.addEventListener("resize",drawChart);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&session)loadStats()});setInterval(()=>{if(!document.hidden&&session)loadStats()},60000);
+restoreRemember();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{});

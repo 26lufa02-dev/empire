@@ -69,3 +69,88 @@ html{color-scheme:dark}body{margin:0;background:#0b0c0f}
 #empire .decision-preview .line b{font-variant-numeric:tabular-nums}
 #empire .decision-preview .grid{margin-top:6px}
 #empire button.guide-highlight{outline:2px solid #e5c47a;outline-offset:3px;box-shadow:0 0 18px #e5c47a35}
+
+/* 5.0 — visual guidance, career, organisation and map */
+#empire .big{animation:empire-reveal .28s ease-out}
+@keyframes empire-reveal{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+#empire .comparison{margin:12px 0 16px}
+#empire .comparison>b{font-size:12px;display:block;margin-bottom:6px}
+#empire .compare-row{display:grid;grid-template-columns:37px minmax(30px,1fr) minmax(67px,auto);align-items:center;gap:7px;margin:7px 0}
+#empire .compare-row>div{background:#ffffff0a;height:10px;border-radius:4px;overflow:hidden}
+#empire .compare-row i{display:block;height:100%;border-radius:4px;background:#838996}
+#empire .compare-row i.after{background:linear-gradient(90deg,#97743b,#e5c47a)}
+#empire .compare-row i.bad{background:#db8080}
+#empire .compare-row strong{font-size:12px;text-align:right;white-space:nowrap}
+#empire .impact{padding:13px;background:#ffffff08;border-radius:10px;font-size:22px;font-weight:700}
+#empire .impact small{font-weight:400;margin-top:4px}
+#empire .guide-visual{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+#empire .guide-visual>div{border:1px solid #d8b4772b;background:#121316;padding:9px 5px;text-align:center;min-width:0;border-radius:12px}
+#empire .guide-visual svg{display:block;margin:5px auto 8px;color:var(--gold);width:29px;height:29px}
+#empire .guide-visual b,#empire .guide-visual small{display:block;overflow-wrap:anywhere}
+#empire .guide-visual b{font-size:12px}
+#empire .guide-visual small{font-size:10px;margin-top:4px}
+#empire .icon-title,#empire .company-heading,#empire .career-head,#empire .hq-preview,#empire .unlock-panel{display:flex;gap:13px;align-items:center}
+#empire .icon-title h3,#empire .company-heading h2,#empire .company-heading h3,#empire .career-head h3,#empire .hq-preview h3{margin:0 0 5px}
+#empire .company-heading>div,#empire .icon-title>div,#empire .career-head>div{flex:1;min-width:0;overflow-wrap:anywhere}
+#empire .company-heading .eyebrow{margin:0 0 4px}
+#empire .feature-icon{display:grid;place-items:center;width:43px;height:43px;flex-shrink:0;background:#d8b47714;color:var(--gold);border:1px solid #d8b47733;border-radius:13px}
+#empire .feature-icon svg{width:23px;height:23px}
+#empire .brand-mark{display:grid;place-items:center;width:48px;height:48px;flex-shrink:0;border-radius:13px;font:700 19px Georgia,serif;color:#16130e;border:1px solid #ffffff24;background:linear-gradient(135deg,#fae5af,#ac8243)}
+#empire .brand-mark.blue,#empire .color-choice.blue{background:linear-gradient(135deg,#bfdcfe,#719ecb)}
+#empire .brand-mark.green,#empire .color-choice.green{background:linear-gradient(135deg,#d0e8af,#79b79a)}
+#empire .brand-mark.violet,#empire .color-choice.violet{background:linear-gradient(135deg,#f0c5ff,#a48ace)}
+#empire .brand-mark.silver,#empire .color-choice.silver{background:linear-gradient(135deg,#f5f7fb,#a7b0ba)}
+#empire .brand-mark.copper,#empire .color-choice.copper{background:linear-gradient(135deg,#f6d0b2,#b27957)}
+#empire .brand-colors{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#empire .color-choice{padding:4px;min-width:0;min-height:40px}
+#empire .action-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#empire .action-tiles button{font-size:11px;min-height:72px;padding:8px 4px}
+#empire .action-tiles svg{width:22px;height:22px;display:block;margin:0 auto 7px}
+#empire .quiet-actions{display:flex;justify-content:center;margin-top:7px}
+#empire .quiet-actions button{font-size:11px;background:none;border:0;box-shadow:none;color:var(--muted);min-height:34px;padding:4px}
+#empire .rank-shield{display:grid;place-items:center;color:var(--rank-color);background:linear-gradient(145deg,#302b22,#181a1e);border:2px solid var(--rank-color);width:65px;height:73px;border-radius:18px 18px 27px 27px;flex-shrink:0;box-shadow:0 0 20px #e5c47a15}
+#empire .rank-shield svg{width:36px;height:36px}
+#empire .career-head h3{font-size:21px;color:var(--rank-color)}
+#empire .filter-chips{display:flex;gap:5px;overflow-x:auto;margin:12px 0;padding-bottom:6px}
+#empire .filter-chips button{min-height:34px;font-size:11px;padding:6px 9px;flex-shrink:0}
+#empire .medal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#empire .medal{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;padding:13px 8px;border-radius:15px;border:1px solid #ffffff12;background:#121316}
+#empire .medal.earned{border-color:#e5c47a49;background:radial-gradient(ellipse at 50% 0,#e5c47a22,transparent 70%),#18191c}
+#empire .medal-badge{display:grid;place-items:center;width:55px;height:55px;border-radius:50%;border:2px solid #6a6d73;background:#242629;color:#81858e}
+#empire .earned .medal-badge{background:linear-gradient(135deg,#fceab9,#8d682e);border-color:#f2d89a;color:#392919;box-shadow:0 0 0 4px #d8b47720}
+#empire .medal-badge svg{height:28px;width:28px}
+#empire .medal>b{font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+#empire .medal small{font-size:11px;line-height:1.4}
+#empire .medal-state{font-size:10px;color:var(--muted);margin-top:auto}
+#empire .earned .medal-state{color:var(--gold)}
+#empire .unlock-panel{border:1px solid #d8b47745;padding:12px;border-radius:13px;background:#282318;margin:14px 0;color:var(--gold)}
+#empire .unlock-panel svg{flex-shrink:0;width:32px;height:32px}
+#empire .unlock-panel small{display:block;color:#e5d4ab;margin-top:4px}
+#empire .hq-preview{margin-bottom:12px}
+#empire .tower-scene{position:relative;isolation:isolate;overflow:hidden;flex-shrink:0;width:105px;height:94px;border:1px solid #d8b47733;border-radius:12px;background:linear-gradient(#252a36,#111216)}
+#empire .tower-ground{position:absolute;bottom:10px;left:8px;right:8px;height:9px;border-radius:50%;background:#b18a4938}
+#empire .tower{position:absolute;z-index:1;bottom:14px;left:34px;width:39px;height:calc(12px + var(--floors)*8px);background:linear-gradient(90deg,#a0844e,#3d3324 80%);border:1px solid #dcbd7b80;border-radius:2px}
+#empire .tower span{position:absolute;inset:5px;background:repeating-linear-gradient(0deg,transparent 0px,transparent 3px,#e5c47ab3 4px,#e5c47ab3 6px,transparent 6px,transparent 8px)}
+#empire .tower-side{position:absolute;bottom:14px;left:16px;width:24px;height:19px;background:#403e35;border:1px solid #d8b47755}
+#empire .building-6{background:linear-gradient(90deg,#d1b572,#443c2c)}
+#empire .tree{margin:7px 0 7px 7px;padding:5px 0 5px 7px;border-left:1px solid #d8b4774c}
+#empire .org-node{display:flex;align-items:center;gap:7px;border:1px solid #ffffff13;border-radius:10px;padding:8px;background:#141519}
+#empire .org-node .brand-mark{width:31px;height:31px;border-radius:7px;font-size:13px}
+#empire .org-node>div{min-width:0;flex:1;overflow-wrap:anywhere}
+#empire .org-node small{display:block;font-size:10px}
+#empire .org-node button{font-size:10px;min-height:34px;padding:5px}
+#empire .world-map{position:relative;isolation:isolate;min-height:177px;margin:12px 0;background:radial-gradient(ellipse,#28313a,#121419);border-radius:13px;border:1px solid #ffffff12;overflow:hidden}
+#empire .world-map>svg{display:block;width:100%;height:177px}
+#empire .world-map .map-pin{position:absolute;transform:translate(-50%,-50%);padding:4px 8px;min-height:42px;border-radius:14px;background:#15171de8;color:var(--gold);box-shadow:0 4px 15px #0007;border:1px solid #d8b477a0}
+#empire .map-pin b,#empire .map-pin small{display:block}
+#empire .map-pin small{font-size:10px;color:#e5c47a}
+#empire .map-pin.chosen{background:#e5c47a;color:#111216}
+#empire .map-pin.chosen small{color:#111216}
+#empire .map-pin.america{left:22%;top:35%}
+#empire .map-pin.europe{left:49%;top:29%}
+#empire .map-pin.asia{left:84%;top:41%}
+@media(max-width:380px){#empire .compare-row{grid-template-columns:32px minmax(20px,1fr) minmax(60px,auto);gap:4px}#empire .compare-row strong{font-size:11px}#empire .tower-scene{width:89px}#empire .guide-visual b{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#empire .big{animation:none}}
+#empire .mini-advice{display:flex;flex-direction:column;gap:5px;border:1px solid #d8b47733;border-radius:11px;padding:10px 11px;margin:8px 0 12px;background:#d8b4770b}
+#empire .mini-advice b{color:var(--gold);font-size:13px}
+#empire .compare-row strong{white-space:normal;overflow-wrap:anywhere}

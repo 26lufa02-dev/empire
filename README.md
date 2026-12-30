@@ -1,18 +1,19 @@
-# Empire – Gold Edition 4.0
+# Empire – Gold Edition 5.0
 
-Empire – Gold Edition. A business and strategy simulator where you build your own global corporate empire.
+Et norskspråklig, fiktivt økonomi- og strategispill. Alle penger, selskaper, lån og markeder er simulerte. Ingen konto, annonser, ekte penger eller sporing.
 
-Et fiktivt, norskspråklig økonomispill. Alle penger, selskaper, markeder og lån i spillet er simulerte. Ingen konto, annonser, ekte pengeinnskudd eller sporing.
+## Nytt i 5.0
+- Visuell omvisning og før/etter-analyser av beslutninger.
+- Hurtigvalg og enkel/avansert selskapsstyring.
+- Karriere, samlermerker og hovedkontorer som låses opp med formuesrekorden.
+- Skjematisk verdenskart med åtte land, organisasjonskart og merkevarevalg.
+- Styremøter med beregnede strategiforslag, valgfri lydeffekt og inntil tre spillmåneder etter eksplisitt bekreftelse. Ingen bakgrunnssimulering.
 
-## Publiser gratis på GitHub Pages
+Hovedkontor og merkevarer er visuelle tilpasninger, uten økonomiske bonuser. Beregninger er estimater ved dagens markedsforhold.
 
-1. Sørg for at samtlige spillfiler ligger i rotmappen på hovedgrenen (main).
-2. Åpne Settings → Pages i repositoriet.
-3. Velg Deploy from a branch, main og /(root), og trykk Save.
-4. Vent til GitHub Pages oppgir den publiserte nettadressen.
+## Oppdater eksisterende nettsted
+Last opp erstatningsfilene i rotmappen på main-grenen i GitHub-repositoriet. Behold øvrige eksisterende filer, inkludert manifest, ikoner, verifiseringsfiler og lisens. Velg Commit changes direkte til main. Vent på en vellykket GitHub Pages-deploy og åpne den samme nettadressen på nytt.
 
-På iPhone: åpne nettadressen i Safari, velg Del → Legg til på Hjem-skjerm. På Android kan du installere fra nettlesermenyen. Appen kan brukes frakoblet etter at den er lastet og lagret av nettleseren første gang.
+Spillet bruker samme lokale lagringsnøkkel som 4.0 og 4.1. Progresjon beholdes normalt i samme nettleser på samme nettadresse. Ta alltid en sikkerhetskopi (Profil → Eksporter) før oppdatering. Ved behov kan sikkerhetskopien importeres fra Profil → Importer.
 
-Spillet lagres lokalt på enheten. For å flytte eksisterende progresjon: velg Profil → Eksporter i den gamle versjonen, og Profil → Importer i den nye. Nettlesere deler ikke automatisk lokal lagring mellom forskjellige nettsteder.
-
-Koden er pakket fra Empire 4.0-versjonen i samtalen, med samme hovedsystemer, økonomi og gulluttrykk. Den er strukturert som egne HTML-, CSS- og JavaScript-filer. 
+På iPhone: åpne nettadressen i Safari, velg Del → Legg til på Hjem-skjerm. Appen kan brukes frakoblet etter at nettleseren har lastet og lagret filene.

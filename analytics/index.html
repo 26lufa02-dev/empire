@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101116">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://dhxkxfyglzsnytzzdmqf.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Empire Analytics</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png">
+<link rel="stylesheet" href="./analytics.css">
+<script defer src="./analytics.js"></script>
+</head>
+<body>
+<main>
+<header class="top">
+  <div class="brand"><img src="./icon-192.png" width="52" height="52" alt=""><div><span class="wordmark">EMPIRE</span><span class="sub">ANALYTICS</span></div></div>
+  <button type="button" class="quiet" id="logout" hidden>Logg ut</button>
+</header>
+<section id="login" class="panel login">
+  <div class="eyebrow">PRIVAT ADMINISTRATOROMRÅDE</div>
+  <h1>Din spillstatistikk.</h1>
+  <p>Følg aktiviteten i Empire. Logg inn med administratorkontoen din.</p>
+  <form id="login-form">
+    <label for="email">E-post</label><input type="email" id="email" required autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label for="password">Passord</label><input type="password" id="password" required autocomplete="current-password">
+    <button class="gold" id="login-button" type="submit">Logg inn</button>
+    <p id="login-status" class="status" role="status" aria-live="polite"></p>
+  </form>
+  <p class="fine">Kun godkjente administratorkontoer har tilgang. Ingen registrering av spillere her.</p>
+</section>
+<section id="dashboard" hidden>
+  <div class="intro"><div><div class="eyebrow">OVERSIKT</div><h1>Spillaktivitet</h1></div><button id="refresh" class="quiet" type="button" aria-label="Oppdater statistikken">↻ Oppdater</button></div>
+  <div class="controls"><div class="periods" role="group" aria-label="Tidsperiode"><button data-days="7" aria-pressed="false">7 dager</button><button data-days="30" aria-pressed="true">30 dager</button><button data-days="90" aria-pressed="false">90 dager</button></div><span id="updated" class="fine" role="status">Henter tall…</span></div>
+  <p id="data-status" class="status" role="status" aria-live="polite"></p>
+  <div class="metrics">
+    <article class="panel metric"><span class="metric-icon">↗</span><span>Besøk</span><strong id="visit">–</strong><small>Registrerte økter</small></article>
+    <article class="panel metric"><span class="metric-icon">▶</span><span>Spilløkter</span><strong id="play">–</strong><small>Med spillaktivitet</small></article>
+    <article class="panel metric"><span class="metric-icon">◷</span><span>Aktiv spilletid</span><strong id="active_minute">–</strong><small>Registrerte minutter</small></article>
+    <article class="panel metric"><span class="metric-icon">▥</span><span>Selskapsaktivitet</span><strong id="company">–</strong><small>Økter med hendelsen</small></article>
+  </div>
+  <article class="panel chart-panel">
+    <div class="heading"><div><h2>Utvikling over tid</h2><p>Daglig aktivitet</p></div><span id="range-label" class="fine"></span></div>
+    <div class="legend"><span><i class="gold-dot"></i>Besøk</span><span><i class="green-dot"></i>Spilløkter</span></div>
+    <canvas id="chart" aria-label="Graf for besøk og spilløkter over tid" role="img"></canvas>
+    <div id="chart-empty" class="empty" hidden>Ingen registrert aktivitet i perioden ennå.</div>
+    <details><summary>Se daglige tall</summary><div class="table-scroll"><table><thead><tr><th>Dato</th><th>Besøk</th><th>Spilløkter</th></tr></thead><tbody id="day-rows"></tbody></table></div></details>
+  </article>
+  <article class="panel"><h2>Hva brukes?</h2><p>Registrerte økter med hver handling eller meny.</p><div id="activity" class="bars"></div></article>
+  <article class="panel"><h2>Karriere</h2><p>Økter med registrerte milepæler.</p><div class="career"><div><strong id="year">–</strong><span>Minst 1 spillår</span></div><div><strong id="five_years">–</strong><span>Minst 5 spillår</span></div></div></article>
+  <details class="panel"><summary>Slik tolkes tallene</summary><p>Kun spillere som frivillig har aktivert statistikk, bidrar. Besøk og spilløkter er hendelser per åpning, ikke unike personer. En person kan telle flere ganger. Aktiv spilletid er et estimat fra korte intervaller mellom handlinger. Gamle besøk før målingen kan ikke hentes tilbake. Tallene er omtrentlige og kan påvirkes av nettfeil eller misbruk av den offentlige tellefunksjonen.</p><p>Ingen navn, e-post, posisjon eller individuelle spillprofiler samles inn av denne statistikkfunksjonen. Datoer følger norsk tid. Tall oppdateres automatisk hvert minutt mens siden er synlig.</p></details>
+</section>
+<footer><a href="../">Åpne Empire-spillet</a><span>EMPIRE · ADMIN</span></footer>
+</main>
+</body>
+</html>
